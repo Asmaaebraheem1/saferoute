@@ -1,13 +1,13 @@
 {
   "schema": "saferoute.metadata.v1",
-  "demo": true,
-  "version": "2026.12.03",
-  "trained_at": "2026-12-03T16:31:27.006361+00:00",
+  "demo": false,
+  "version": "2026.12.1",
+  "trained_at": "2026-12-04T18:59:23.216009+00:00",
   "rows": {
-    "total": 60000,
-    "fit": 36182,
-    "calibration": 11958,
-    "test": 11860
+    "total": 581176,
+    "fit": 353424,
+    "calibration": 114189,
+    "test": 113563
   },
   "years": {
     "fit": [
@@ -29,51 +29,53 @@
     2024,
     2025
   ],
-  "ksi_rate": 0.3578,
+  "ksi_rate": 0.2148,
   "metrics": {
     "test": {
-      "n": 11860,
-      "base_rate": 0.3598,
-      "threshold": 0.29,
-      "recall": 0.8317,
-      "precision": 0.4183,
-      "f1": 0.5566,
-      "roc_auc": 0.6613,
-      "pr_auc": 0.5198,
-      "brier": 0.2131,
+      "n": 113563,
+      "base_rate": 0.2352,
+      "threshold": 0.16,
+      "recall": 0.8125,
+      "precision": 0.2965,
+      "f1": 0.4345,
+      "roc_auc": 0.679,
+      "pr_auc": 0.3982,
+      "brier": 0.1661,
       "confusion": {
-        "tn": 2657,
-        "fp": 4936,
-        "fn": 718,
-        "tp": 3549
+        "tn": 35350,
+        "fp": 51498,
+        "fn": 5008,
+        "tp": 21707
       }
     },
     "calibration": {
-      "n": 11958,
-      "base_rate": 0.3675,
-      "threshold": 0.29,
-      "recall": 0.8166,
-      "precision": 0.4259,
-      "f1": 0.5598,
-      "roc_auc": 0.6492,
-      "pr_auc": 0.5128,
-      "brier": 0.2174,
+      "n": 114189,
+      "base_rate": 0.2203,
+      "threshold": 0.16,
+      "recall": 0.8108,
+      "precision": 0.2817,
+      "f1": 0.4181,
+      "roc_auc": 0.6821,
+      "pr_auc": 0.3823,
+      "brier": 0.1585,
       "confusion": {
-        "tn": 2728,
-        "fp": 4836,
-        "fn": 806,
-        "tp": 3588
+        "tn": 37028,
+        "fp": 52008,
+        "fn": 4760,
+        "tp": 20393
       }
     }
   },
   "comparison": {
     "random_forest": {
-      "pr_auc": 0.5211,
-      "roc_auc": 0.6611,
+      "pr_auc": 0.4119,
+      "roc_auc": 0.6875,
       "note": "benchmark only - not exported to the runtime artifact"
     },
     "lightgbm": {
-      "skipped": "lightgbm is not installed (optional)"
+      "pr_auc": 0.4116,
+      "roc_auc": 0.6874,
+      "note": "benchmark only - not exported to the runtime artifact"
     }
   },
   "features": {
@@ -99,13 +101,13 @@
     ]
   },
   "environment": {
-    "python": "3.10.19",
-    "pandas": "2.3.3",
-    "numpy": "2.2.6"
+    "python": "3.15.2",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5"
   },
   "dataset": {
-    "source": "demo:60000 rows, seed 20261203",
-    "sha256": "be0f78a320d5e2f06b27e5d2652aa95b160279924967aa0262852c30ca31200b",
-    "seconds": 2.99
+    "source": "dft-road-casualty-statistics-collision-last-5-years.csv + dft-road-casualty-statistics-casualty-last-5-years.csv",
+    "sha256": "6c6761e292b897ee6b399513a2b0eb82675d88a0c96e3213de8a82ba0eeec420",
+    "seconds": 53.56
   }
 }

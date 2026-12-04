@@ -46,3 +46,7 @@ desktop.ini
 # --- agent scratch ---
 *.log
 tmp/
+
+# --- raw training data (DfT STATS19: downloaded, never committed) ---
+/data/
+*.csv

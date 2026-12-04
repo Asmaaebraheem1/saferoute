@@ -4,6 +4,18 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **feat(ml)**: the served model is now trained on real UK data instead of the synthetic generator.
+  Which DfT files and why: [`docs/ml-training-data.md`](ml-training-data.md) - collision CSV for the
+  conditions, casualty CSV for the target and for `transport_mode` / `age_band`, vehicle CSV only as a
+  fallback. 581,176 casualties (2021-2025), time split 2021-23 / 2024 / 2025: recall 0.813 at
+  threshold 0.16, precision 0.297, PR-AUC 0.398 (random forest benchmark 0.412).
+- **fix(ml)**: the loader could not read 2021+ files correctly - it used the retired
+  `junction_detail` codebook (so T-junctions and crossroads all became `other`), mapped
+  `vehicle_type` 1 (pedal cycle) to `car` and 19 (van) to `bicycle`, hardcoded `age_band` to
+  `25-34`, and sent the "high winds" weather codes to `fine`/`rain`/`snow` so `wind` was unreachable.
+  It now reads the 2024 junction codebook with a historic fallback, builds one row per casualty, and
+  accepts per-year files, lists or globs.
+- **feat(ml)**: `ml/download_stats19.py` fetches exactly the three CSVs the pipeline needs.
 - **feat(mobile)**: pixel-parity pass — the app now draws edge to edge and every page starts on
   the mockup's 54px rhythm, so screens no longer sit ~24px high; the map painter gained the four
   radial hotspot glows from the mockups; block structure now measures **0.94 mean, 48/52 renders

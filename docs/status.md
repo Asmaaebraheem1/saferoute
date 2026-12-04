@@ -86,12 +86,15 @@ the same palette, and all 13 pages were smoke-tested.
   `flutter create --platforms=ios --project-name saferoute .` on a Mac.
 - Flutter 3.50 deprecates `package:flutter/material.dart` in favour of `material_ui`; we stay on the
   classic import and silence that single lint, so the app still builds on Flutter >= 3.22.
-- **Demo-trained artifact.** `backend/models/severity_ksi.json` is fitted on the synthetic generator
-  (`demo: true`, 60 k rows). Numbers look plausible but prove nothing about real roads — retrain on
-  STATS19 before showing it to anyone. Same for the seeded hotspots.
+- **Real-data artifact (2026.12.1).** `backend/models/severity_ksi.json` is now fitted on the DfT
+  last-five-years bundle: 581,176 casualties from 2021-2025, fit 2021-23, Platt calibration 2024,
+  test 2025. Test recall 0.813 at threshold 0.16, precision 0.297, PR-AUC 0.398, Brier 0.166 -
+  the tree benchmarks reach PR-AUC 0.412, so the served linear scorecard is within 3.5% of them.
+  Hotspots are still the seeded demo layer.
 - Routing is a deterministic planner over the seeded graph, not a real road network; OpenRouteService
   is the documented swap.
-- No real STATS19 CSVs in the repo (git-ignored); `ml/dataset.py` downloads nothing by itself.
+- No real STATS19 CSVs in the repo (`/data/` is git-ignored); `ml/download_stats19.py` fetches them
+  on demand and `ml/dataset.py` only reads local files.
 - Push notifications (FCM), background drive mode and offline maps are out of scope for v1.
 - `/ai/explain` is proven only against the mocked client; no OpenRouter key was used here.
 

@@ -210,7 +210,9 @@ def train(frame: pd.DataFrame, test_year: int, seed: int, version: str | None, b
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train and export the SafeRoute severity model")
-    parser.add_argument("--collisions", help="STATS19 collision CSV (omit with --demo)")
+    parser.add_argument("--collisions", help="STATS19 collision CSV (file, list or glob; omit with --demo)")
+    parser.add_argument("--vehicles", help="STATS19 vehicle CSV (mode + driver age band, collision-level frames)")
+    parser.add_argument("--casualties", help="STATS19 casualty CSV (one row per casualty; recommended)")
     parser.add_argument("--demo", action="store_true", help="synthesise a demo dataset")
     parser.add_argument("--demo-rows", type=int, default=60000)
     parser.add_argument("--test-year", type=int, default=None, help="default: last year in the data")
@@ -229,8 +231,11 @@ def main() -> None:
         frame = make_demo_frame(rows=args.demo_rows, seed=args.seed)
         source = f"demo:{args.demo_rows} rows, seed {args.seed}"
     else:
-        frame = prepare(args.collisions, args.demo_rows, args.seed)
-        source = str(Path(args.collisions).name)
+        frame = prepare(args.collisions, args.demo_rows, args.seed, args.vehicles, args.casualties)
+        names = [Path(piece).name for piece in str(args.collisions).replace(",", " ").split()]
+        if args.casualties:
+            names += [Path(piece).name for piece in str(args.casualties).replace(",", " ").split()]
+        source = " + ".join(names)
 
     digest = hashlib.sha256(pd.util.hash_pandas_object(frame, index=True).values.tobytes()).hexdigest()
     test_year = args.test_year or int(frame["year"].max())
