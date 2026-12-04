@@ -1,5 +1,11 @@
 # SafeRoute · طريق آمن
 
+```bash
+git clone https://github.com/loka1/saferoute.git
+cd saferoute
+```
+
+
 A mobile road-safety assistant: it tells you **how severe a road collision would be** at a place,
 time and condition set — and shows where collisions cluster. English + Arabic (RTL).
 
