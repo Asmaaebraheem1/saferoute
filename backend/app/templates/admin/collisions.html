@@ -1,0 +1,89 @@
+{% extends "admin/base.html" %}
+{% import "admin/_ui.html" as ui with context %}
+{% block title %}Collisions · SafeRoute admin{% endblock %}
+{% block page_title %}Collisions{% endblock %}
+{% block crumb %}Collisions{% endblock %}
+{% block page_subtitle %}Collisions{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-funnel me-1"></i> Filters</div>
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-6 col-md-2">
+        <label class="form-label small text-muted mb-1" for="year">Year</label>
+        <select id="year" name="year" class="form-select form-select-sm">
+          <option value="">all</option>
+          {% for item in years %}<option value="{{ item }}" {{ 'selected' if filters.year == item|string }}>{{ item }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small text-muted mb-1" for="area_id">Area</label>
+        <select id="area_id" name="area_id" class="form-select form-select-sm">
+          <option value="">all</option>
+          {% for area in areas %}<option value="{{ area.id }}" {{ 'selected' if filters.area_id == area.id|string }}>{{ area.name_en }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small text-muted mb-1" for="severity">Severity</label>
+        <select id="severity" name="severity" class="form-select form-select-sm">
+          <option value="">all</option>
+          {% for item in ['slight', 'serious', 'fatal'] %}<option value="{{ item }}" {{ 'selected' if filters.severity == item }}>{{ item }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label class="form-label small text-muted mb-1" for="q">Reference or cell</label>
+        <input id="q" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="2025-000123 or 51.5070:-0.1275">
+      </div>
+      <div class="col-12 col-md-2 d-grid">
+        <button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-search me-1"></i> Apply</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-table me-1"></i> {{ "{:,}".format(total) }} rows match</span>
+    <span class="text-muted small">Page {{ page }} of {{ pages or 1 }}</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>Ref</th><th>When (UTC)</th><th>Area</th><th>Severity</th><th>Cell</th><th>Speed</th><th>Light</th><th>Weather</th></tr>
+      </thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><a href="{{ url_for('admin.collision_detail', collision_id=row.id) }}" class="mono">{{ row.source_ref }}</a></td>
+          <td class="mono text-muted">{{ row.occurred_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ row.area.name_en if row.area else '—' }}</td>
+          <td>{{ ui.badge(row.severity) }}</td>
+          <td class="mono">{{ row.cell_id }}</td>
+          <td>{{ row.speed_limit or '—' }}</td>
+          <td>{{ row.light_conditions }}</td>
+          <td>{{ row.weather_conditions }}</td>
+        </tr>
+      {% else %}
+        {{ ui.empty_row(8, 'No rows. Seed the database from the Seed page.') }}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pages and pages > 1 %}
+  <div class="card-footer">
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        <li class="page-item {{ 'disabled' if page <= 1 }}">
+          <a class="page-link" href="?page={{ page - 1 }}&year={{ filters.year or '' }}&area_id={{ filters.area_id or '' }}&severity={{ filters.severity or '' }}&q={{ filters.q }}">Previous</a>
+        </li>
+        <li class="page-item disabled"><span class="page-link">{{ page }} / {{ pages }}</span></li>
+        <li class="page-item {{ 'disabled' if page >= pages }}">
+          <a class="page-link" href="?page={{ page + 1 }}&year={{ filters.year or '' }}&area_id={{ filters.area_id or '' }}&severity={{ filters.severity or '' }}&q={{ filters.q }}">Next</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

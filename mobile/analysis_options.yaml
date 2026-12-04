@@ -1,0 +1,19 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    avoid_print: true
+    prefer_single_quotes: true
+    always_declare_return_types: true
+    unawaited_futures: true
+
+analyzer:
+  errors:
+    invalid_annotation_target: ignore
+    # Flutter 3.47+ deprecates `package:flutter/material.dart` in favour of the separate
+    # `material_ui` package. We stay on the classic import so the app still builds on
+    # Flutter >= 3.22 (the floor declared in pubspec.yaml); this is only an info-level hint.
+    deprecated_member_use: ignore
+  exclude:
+    - build/**
+    - android/**

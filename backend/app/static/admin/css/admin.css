@@ -1,0 +1,49 @@
+/* SafeRoute admin — small layer on top of AdminLTE 4.
+   Brand colours come from the app design tokens (docs/09-design-system.md). */
+
+:root {
+  --sr-primary: #2b59d9;
+  --sr-primary-dark: #1e44b0;
+  --sr-ink: #0f1b2d;
+  --sr-muted: #5b6779;
+  --sr-line: #e6eaf0;
+  --sr-bg: #faf9f5;
+  --sr-danger: #e5484d;
+  --sr-warn: #f5a524;
+  --sr-ok: #30a46c;
+}
+
+body { background: var(--sr-bg); }
+.app-sidebar { --bs-body-bg: #0f1b2d; }
+.sidebar-brand { border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.brand-text { letter-spacing: .2px; font-weight: 600; }
+
+.btn-primary {
+  --bs-btn-bg: var(--sr-primary);
+  --bs-btn-border-color: var(--sr-primary);
+  --bs-btn-hover-bg: var(--sr-primary-dark);
+  --bs-btn-hover-border-color: var(--sr-primary-dark);
+  --bs-btn-active-bg: var(--sr-primary-dark);
+  --bs-btn-active-border-color: var(--sr-primary-dark);
+}
+
+.small-box .inner h3 { font-weight: 700; letter-spacing: -.5px; }
+.small-box.brand { background: var(--sr-primary); }
+.small-box.ok { background: var(--sr-ok); }
+.small-box.warn { background: var(--sr-warn); }
+.small-box.danger { background: var(--sr-danger); }
+.small-box .icon > i { opacity: .25; }
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+}
+.table > :not(caption) > * > * { vertical-align: middle; }
+.table-sm > :not(caption) > * > * { padding: .45rem .6rem; }
+.card { border-color: var(--sr-line); }
+.card-header { background: #fff; border-bottom-color: var(--sr-line); font-weight: 600; }
+.text-muted, .muted { color: var(--sr-muted) !important; }
+.kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+.cell-json { max-width: 460px; overflow-wrap: anywhere; }
+.login-page { background: var(--sr-bg); }
+.login-box .card { border: 1px solid var(--sr-line); }

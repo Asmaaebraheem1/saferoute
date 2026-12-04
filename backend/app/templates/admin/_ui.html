@@ -1,0 +1,27 @@
+{# Shared UI macros for the admin panel. #}
+{%- macro tone_for(value) -%}
+{%- if value in ['slight', 'safe', 'ok', 'active', 'true', 'yes'] -%}success
+{%- elif value in ['serious', 'caution', 'warn', 'medium'] -%}warning
+{%- elif value in ['fatal', 'danger', 'error', 'no', 'false'] -%}danger
+{%- elif value in ['admin'] -%}primary
+{%- else -%}secondary
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro badge(text, value=None) -%}
+<span class="badge text-bg-{{ tone_for(value if value is not none else text) }}">{{ text }}</span>
+{%- endmacro -%}
+
+{%- macro page_header(title, subtitle=None) -%}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-0">{{ title }}</h1>
+    {% if subtitle %}<p class="text-muted mb-0 small">{{ subtitle }}</p>{% endif %}
+  </div>
+  <div>{{ caller() if caller is defined else '' }}</div>
+</div>
+{%- endmacro -%}
+
+{%- macro empty_row(colspan, text) -%}
+<tr><td colspan="{{ colspan }}" class="text-center text-muted py-4">{{ text }}</td></tr>
+{%- endmacro -%}

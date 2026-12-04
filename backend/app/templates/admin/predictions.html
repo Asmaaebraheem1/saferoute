@@ -1,0 +1,36 @@
+{% extends "admin/base.html" %}
+{% import "admin/_ui.html" as ui with context %}
+{% block title %}Predictions · SafeRoute admin{% endblock %}
+{% block page_title %}Predictions{% endblock %}
+{% block crumb %}Predictions{% endblock %}
+{% block page_subtitle %}Predictions{% endblock %}
+
+{% block content %}
+<p class="text-muted">Last 50 calls to <span class="mono">/predict</span>, with the exact inputs stored.</p>
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>When (UTC)</th><th>User</th><th>Band</th><th class="text-end">P(KSI)</th><th>Model</th><th>Source</th><th>Inputs</th></tr>
+      </thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td class="mono text-muted">{{ row.requested_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{% if row.user_id %}<span class="mono small">#{{ row.user_id }}</span>{% else %}<span class="badge text-bg-light text-muted">guest</span>{% endif %}</td>
+          <td>{{ ui.badge(row.risk_band) }}</td>
+          <td class="text-end mono">{{ "%.3f"|format(row.ksi_probability) }}</td>
+          <td class="mono small">{{ row.model_version }}</td>
+          <td>
+            {% if row.source == 'model' %}{{ ui.badge('model') }}{% else %}{{ ui.badge('fallback', 'warn') }}{% endif %}
+          </td>
+          <td class="mono small text-muted cell-json">{{ row.input_json }}</td>
+        </tr>
+      {% else %}
+        {{ ui.empty_row(7, 'No predictions yet.') }}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+"""Trips, saved places, alerts and SOS."""
+
+from __future__ import annotations
+
+PLAN = {
+    "origin": {"lat": 51.5074, "lng": -0.1278, "area_id": 1},
+    "destination": {"lat": 51.5194, "lng": -0.1020, "area_id": 4},
+    "transport_mode": "car",
+}
+
+
+def test_plan_returns_two_sorted_routes(client):
+    data = client.post("/api/v1/trips/plan", json=PLAN).get_json()["data"]
+    assert len(data["routes"]) == 2
+    assert data["routes"][0]["label"] == "safest"
+    assert data["routes"][0]["risk_score"] <= data["routes"][1]["risk_score"]
+    assert data["routes"][0]["geometry"]["type"] == "LineString"
+
+
+def test_plan_persists_a_trip_for_logged_in_users(client, auth):
+    data = client.post("/api/v1/trips/plan", json=PLAN, headers=auth).get_json()["data"]
+    assert data["trip"]["id"]
+    assert len(data["trip"]["routes"]) == 2
+
+
+def test_start_trip_and_summary(client, auth):
+    started = client.post(
+        "/api/v1/trips",
+        json={"origin_area_id": 1, "dest_area_id": 2, "transport_mode": "car"},
+        headers=auth,
+    )
+    assert started.status_code == 201
+    trip = started.get_json()["data"]
+    summary = client.get(f"/api/v1/trips/{trip['id']}/summary", headers=auth).get_json()["data"]
+    assert summary["headline_en"]
+    assert summary["headline_ar"]
+
+
+def test_trip_state_machine(client, auth):
+    trip = client.post(
+        "/api/v1/trips",
+        json={"origin_area_id": 1, "dest_area_id": 2},
+        headers=auth,
+    ).get_json()["data"]
+    active = client.patch(f"/api/v1/trips/{trip['id']}", json={"status": "active"}, headers=auth)
+    assert active.status_code == 200
+    completed = client.patch(
+        f"/api/v1/trips/{trip['id']}", json={"status": "completed"}, headers=auth
+    )
+    assert completed.status_code == 200
+    again = client.patch(f"/api/v1/trips/{trip['id']}", json={"status": "active"}, headers=auth)
+    assert again.status_code == 409
+
+
+def test_trip_is_owner_scoped(client, auth):
+    trip = client.post(
+        "/api/v1/trips", json={"origin_area_id": 1, "dest_area_id": 3}, headers=auth
+    ).get_json()["data"]
+    stranger = client.post(
+        "/api/v1/auth/register",
+        json={"email": "stranger@example.com", "password": "secret123", "display_name": "Stranger"},
+    ).get_json()["data"]
+    response = client.get(
+        f"/api/v1/trips/{trip['id']}",
+        headers={"Authorization": f"Bearer {stranger['access_token']}"},
+    )
+    assert response.status_code == 403
+
+
+def test_trip_list_filters_by_status(client, auth):
+    data = client.get("/api/v1/trips?status=completed", headers=auth).get_json()
+    assert data["meta"]["total"] >= 1
+    assert all(item["status"] == "completed" for item in data["data"])
+
+
+def test_saved_places_crud(client, auth):
+    created = client.post(
+        "/api/v1/saved-places", json={"label": "Office", "lat": 51.5, "lng": -0.11}, headers=auth
+    )
+    assert created.status_code == 201
+    place = created.get_json()["data"]
+    duplicate = client.post(
+        "/api/v1/saved-places", json={"label": "Office", "lat": 51.5, "lng": -0.11}, headers=auth
+    )
+    assert duplicate.status_code == 409
+    listed = client.get("/api/v1/saved-places", headers=auth).get_json()["data"]
+    assert any(item["id"] == place["id"] for item in listed)
+    assert client.delete(f"/api/v1/saved-places/{place['id']}", headers=auth).status_code == 204
+    assert client.delete(f"/api/v1/saved-places/{place['id']}", headers=auth).status_code == 404
+
+
+def test_alerts_read_flow(client, auth):
+    data = client.get("/api/v1/alerts", headers=auth).get_json()
+    assert data["meta"]["total"] >= 1
+    alert_id = data["data"][0]["id"]
+    assert client.patch(f"/api/v1/alerts/{alert_id}/read", headers=auth).status_code == 204
+    assert client.post("/api/v1/alerts/read-all", headers=auth).status_code == 204
+    unread = client.get("/api/v1/alerts?unread=true", headers=auth).get_json()
+    assert unread["meta"]["unread"] == 0
+
+
+def test_alert_locale_switch(client, auth):
+    english = client.get("/api/v1/alerts?locale=en", headers=auth).get_json()["data"]
+    arabic = client.get("/api/v1/alerts?locale=ar", headers=auth).get_json()["data"]
+    assert english[0]["title"] != arabic[0]["title"]
+
+
+def test_sos_returns_dial_numbers(client, auth):
+    data = client.post("/api/v1/sos", json={"lat": 51.5, "lng": -0.1}, headers=auth).get_json()[
+        "data"
+    ]
+    assert data["dial"] == ["999", "112"]
+    assert data["alert_id"]
+    assert data["message_ar"]
+
+
+def test_sos_works_for_guests(client):
+    data = client.post("/api/v1/sos", json={}).get_json()["data"]
+    assert data["recorded"] is True
+    assert data["alert_id"] is None

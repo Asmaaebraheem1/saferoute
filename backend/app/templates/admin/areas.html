@@ -1,0 +1,47 @@
+{% extends "admin/base.html" %}
+{% import "admin/_ui.html" as ui with context %}
+{% block title %}Areas · SafeRoute admin{% endblock %}
+{% block page_title %}Areas{% endblock %}
+{% block crumb %}Areas{% endblock %}
+{% block page_subtitle %}Areas{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="text-muted mb-0">Bilingual names are required; the code is the stable slug used by the app.</p>
+  <a class="btn btn-primary btn-sm" href="{{ url_for('admin.area_form') }}"><i class="bi bi-plus-lg me-1"></i> New area</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Code</th><th>English</th><th>Arabic</th><th>Region</th><th>Lat / Lng</th><th class="text-end">Collisions</th><th>Active</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for area in rows %}
+        <tr>
+          <td class="mono">{{ area.code }}</td>
+          <td>{{ area.name_en }}</td>
+          <td dir="rtl">{{ area.name_ar }}</td>
+          <td class="text-muted">{{ area.region_en }}</td>
+          <td class="mono small">{{ "%.4f"|format(area.lat) }}, {{ "%.4f"|format(area.lng) }}</td>
+          <td class="text-end">{{ counts.get(area.id, 0) }}</td>
+          <td>{% if area.is_active %}{{ ui.badge('active') }}{% else %}{{ ui.badge('inactive', 'warn') }}{% endif %}</td>
+          <td class="text-end">
+            <div class="btn-group btn-group-sm">
+              <a class="btn btn-outline-secondary" href="{{ url_for('admin.area_form', area_id=area.id) }}"><i class="bi bi-pencil"></i></a>
+              <form method="post" action="{{ url_for('admin.area_toggle', area_id=area.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-outline-secondary" title="Toggle active"><i class="bi bi-power"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        {{ ui.empty_row(8, 'No areas yet.') }}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

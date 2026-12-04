@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ status }} · SafeRoute admin{% endblock %}
+{% block page_title %}{{ status }}{% endblock %}
+{% block crumb %}Error{% endblock %}
+{% block page_subtitle %}Error {{ status }}{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-7">
+    <div class="card border-danger">
+      <div class="card-body">
+        <h2 class="h5 text-danger"><i class="bi bi-exclamation-octagon me-1"></i> {{ status }}</h2>
+        <p class="mb-3">{{ message }}</p>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('admin.dashboard') }}">
+          <i class="bi bi-house me-1"></i> Back to the dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

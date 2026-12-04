@@ -1,0 +1,73 @@
+name: Feature request
+
+description: A user-visible capability, shippable in one PR.
+title: "feat(<scope>): <short imperative summary>"
+labels: ["feature"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context / why
+      description: What problem exists today? Who is affected?
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: One measurable sentence describing the outcome.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Numbered, testable. Each one must be checkable by a test or a manual step.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: tasks
+    attributes:
+      label: Tasks
+      value: |
+        - [ ] backend: models, migration, service, repository
+        - [ ] backend: API endpoint + pydantic schema
+        - [ ] admin: Jinja view (if applicable)
+        - [ ] mobile: data / domain / presentation + BLoC
+        - [ ] tests: unit / integration / API / widget
+        - [ ] docs updated
+        - [ ] review
+
+  - type: textarea
+    id: test-plan
+    attributes:
+      label: Test plan
+      description: Automated tests + manual smoke steps (cmd syntax).
+    validations:
+      required: true
+
+  - type: textarea
+    id: docs
+    attributes:
+      label: Documentation to update
+      description: Exact docs/ pages this change makes stale.
+    validations:
+      required: true
+
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this issue deliberately does not do.
+
+  - type: input
+    id: epic
+    attributes:
+      label: Part of (epic)
+      placeholder: "#1"

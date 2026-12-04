@@ -1,0 +1,126 @@
+{% extends "admin/base.html" %}
+{% import "admin/_ui.html" as ui with context %}
+{% block title %}{{ row.source_ref }} · SafeRoute admin{% endblock %}
+{% block page_title %}Collision {{ row.source_ref }}{% endblock %}
+{% block crumb %}Collision{% endblock %}
+{% block page_subtitle %}Collision detail{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+  {{ ui.badge(row.severity) }}
+  <span class="text-muted small">{{ row.occurred_at.strftime('%Y-%m-%d %H:%M') }} UTC</span>
+  <span class="mono small">cell {{ row.cell_id }}</span>
+  <a class="btn btn-sm btn-outline-secondary ms-auto" href="{{ url_for('admin.collisions') }}">
+    <i class="bi bi-arrow-left me-1"></i> Back to list
+  </a>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-geo-alt me-1"></i> Location</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-4 text-muted fw-normal">Coordinates</dt>
+          <dd class="col-8 mono">{{ "%.5f"|format(row.latitude) }}, {{ "%.5f"|format(row.longitude) }}</dd>
+          <dt class="col-4 text-muted fw-normal">Area</dt>
+          <dd class="col-8">{{ row.area.name_en if row.area else 'area unknown' }}</dd>
+          <dt class="col-4 text-muted fw-normal">Road</dt>
+          <dd class="col-8">{{ row.road_type }} · junction {{ row.junction_detail }}</dd>
+          <dt class="col-4 text-muted fw-normal">Speed limit</dt>
+          <dd class="col-8">{{ row.speed_limit or 'unknown' }}</dd>
+          <dt class="col-4 text-muted fw-normal">Conditions</dt>
+          <dd class="col-8">{{ row.light_conditions }} · {{ row.weather_conditions }} · {{ row.road_surface_conditions }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-fire me-1"></i> Cell context</div>
+      <div class="card-body">
+        {% if hotspot %}
+          <div class="d-flex align-items-baseline gap-2 mb-2">
+            <span class="display-6 fw-bold">{{ "%.1f"|format(hotspot.risk_index) }}</span>
+            <span class="text-muted">risk index · {{ hotspot.period_year }}</span>
+          </div>
+          <p class="mb-1 small">{{ hotspot.collision_count }} collisions · {{ hotspot.ksi_count }} KSI</p>
+          <p class="text-muted small mb-0">Top condition: {{ hotspot.top_condition_en or '—' }} · rank {{ hotspot.rank or '—' }}</p>
+        {% else %}
+          <p class="text-muted mb-0">No hotspot row for this cell yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-truck me-1"></i> Vehicles <span class="badge text-bg-secondary">{{ row.vehicles|length }}</span></div>
+  <div class="card-body p-0">
+    <table class="table table-sm mb-0">
+      <thead class="table-light"><tr><th>#</th><th>Type</th><th>Driver age</th><th>Sex</th><th>Manoeuvre</th></tr></thead>
+      <tbody>
+      {% for vehicle in row.vehicles %}
+        <tr><td>{{ loop.index }}</td><td>{{ vehicle.vehicle_type }}</td><td>{{ vehicle.driver_age_band or '—' }}</td><td>{{ vehicle.driver_sex or '—' }}</td><td>{{ vehicle.manoeuvre or '—' }}</td></tr>
+      {% else %}{{ ui.empty_row(5, 'none') }}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-person-down me-1"></i> Casualties <span class="badge text-bg-secondary">{{ row.casualties|length }}</span></div>
+  <div class="card-body p-0">
+    <table class="table table-sm mb-0">
+      <thead class="table-light"><tr><th>#</th><th>Class</th><th>Type</th><th>Age band</th><th>Severity</th></tr></thead>
+      <tbody>
+      {% for casualty in row.casualties %}
+        <tr><td>{{ loop.index }}</td><td>{{ casualty.casualty_class }}</td><td>{{ casualty.casualty_type or '—' }}</td><td>{{ casualty.age_band or '—' }}</td><td>{{ ui.badge(casualty.injury_severity) }}</td></tr>
+      {% else %}{{ ui.empty_row(5, 'none') }}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-diagram-3 me-1"></i> Other collisions in this cell</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>Ref</th><th>When</th><th>Severity</th></tr></thead>
+          <tbody>
+          {% for other in same_cell %}
+            <tr>
+              <td><a href="{{ url_for('admin.collision_detail', collision_id=other.id) }}" class="mono">{{ other.source_ref }}</a></td>
+              <td class="mono text-muted">{{ other.occurred_at.strftime('%Y-%m-%d') }}</td>
+              <td>{{ ui.badge(other.severity) }}</td>
+            </tr>
+          {% else %}{{ ui.empty_row(3, 'none') }}{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-graph-up me-1"></i> Predictions for this cell</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+          <thead class="table-light"><tr><th>When</th><th>Band</th><th>P(KSI)</th><th>Model</th></tr></thead>
+          <tbody>
+          {% for item in predictions %}
+            <tr>
+              <td class="mono text-muted">{{ item.requested_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>{{ ui.badge(item.risk_band) }}</td>
+              <td class="mono">{{ "%.3f"|format(item.ksi_probability) }}</td>
+              <td class="mono small">{{ item.model_version }}</td>
+            </tr>
+          {% else %}{{ ui.empty_row(4, 'none stored') }}{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

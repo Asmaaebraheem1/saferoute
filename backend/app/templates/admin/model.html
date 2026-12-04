@@ -1,0 +1,123 @@
+{% extends "admin/base.html" %}
+{% import "admin/_ui.html" as ui with context %}
+{% block title %}Model insights · SafeRoute admin{% endblock %}
+{% block page_title %}Model insights{% endblock %}
+{% block crumb %}Model{% endblock %}
+{% block page_subtitle %}Model insights{% endblock %}
+
+{% block content %}
+<p class="text-muted">Prediction is local machine learning. OpenRouter only writes text.</p>
+
+<div class="row g-3 mb-3">
+  <div class="col-12 col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="kpi-label text-muted">Loaded artifact</div>
+        <div class="h4 mb-0 mono">{{ status.version }}</div>
+        <div class="text-muted small">{{ status.artifact or 'no file' }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="kpi-label text-muted">State</div>
+        <div class="h4 mb-0">
+          {% if status.loaded %}{{ ui.badge('ready') }}{% else %}{{ ui.badge('fallback', 'warn') }}{% endif %}
+        </div>
+        <div class="text-muted small">{{ status.error or 'no error' }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="kpi-label text-muted">Checksum</div>
+        <div class="mono small mt-1">{{ (status.checksum or '-')[:16] }}…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-file-earmark-bar-graph me-1"></i> Active artifact metrics</div>
+      <div class="card-body p-0">
+        {% if meta %}
+        <table class="table table-sm mb-0">
+          <tbody>
+            <tr><th class="text-muted fw-normal" style="width:45%">Algorithm</th><td>{{ meta.algorithm }}</td></tr>
+            <tr><th class="text-muted fw-normal">Trained at</th><td class="mono">{{ meta.trained_at }}</td></tr>
+            <tr><th class="text-muted fw-normal">Threshold</th><td>{{ meta.threshold }}</td></tr>
+            <tr><th class="text-muted fw-normal">Train → test</th><td>{{ meta.years.train }} → {{ meta.years.test }}</td></tr>
+            <tr><th class="text-muted fw-normal">Terms</th><td>{{ meta.feature_count }}</td></tr>
+            {% for key, value in meta.metrics.items() %}
+            <tr><th class="text-muted fw-normal">{{ key }}</th><td class="mono">{{ value }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="p-3 text-muted small">
+          No artifact loaded, so <span class="mono">/predict</span> answers from the documented fallback rules.
+          Train one with <span class="mono">python ml/train_severity.py --demo</span>.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-hdd-stack me-1"></i> Files on disk</div>
+      <div class="card-body">
+        <ul class="list-unstyled mb-3">
+          {% for file in uploads %}
+          <li class="mono small"><i class="bi bi-file-earmark me-1 text-muted"></i>{{ file.name }}</li>
+          {% else %}
+          <li class="text-muted small">none</li>
+          {% endfor %}
+        </ul>
+        <form method="post" action="{{ url_for('admin.model_reload') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i> Reload artifact from disk</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><i class="bi bi-collection me-1"></i> Registry</div>
+  <div class="card-body p-0">
+    <table class="table table-sm table-hover mb-0">
+      <thead class="table-light">
+        <tr><th>Version</th><th>Trained</th><th class="text-end">Threshold</th><th class="text-end">Recall</th><th class="text-end">PR-AUC</th><th>Artifact</th><th>State</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for version in versions %}
+        <tr>
+          <td class="mono">{{ version.version }}</td>
+          <td class="mono text-muted">{{ version.trained_at.strftime('%Y-%m-%d') }}</td>
+          <td class="text-end">{{ version.threshold }}</td>
+          <td class="text-end mono">{{ version.metrics_json.get('recall', '—') }}</td>
+          <td class="text-end mono">{{ version.metrics_json.get('pr_auc', '—') }}</td>
+          <td class="mono small">{{ version.artifact_path }}</td>
+          <td>{% if version.is_active %}{{ ui.badge('active') }}{% else %}<span class="text-muted small">inactive</span>{% endif %}</td>
+          <td class="text-end">
+            {% if not version.is_active %}
+            <form method="post" action="{{ url_for('admin.model_activate') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="version_id" value="{{ version.id }}">
+              <button class="btn btn-sm btn-outline-primary">Activate</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        {{ ui.empty_row(8, 'Registry empty — seed the database.') }}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

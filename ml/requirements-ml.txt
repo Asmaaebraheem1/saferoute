@@ -1,0 +1,6 @@
+# Training only. The backend never imports these.
+pandas==2.2.3
+numpy==2.1.3
+scikit-learn==1.6.0
+# optional benchmark model - the served artifact stays linear
+lightgbm==4.5.0

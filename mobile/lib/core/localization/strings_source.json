@@ -1,0 +1,1634 @@
+{
+  "alerts.earlier": {
+    "en": "Earlier",
+    "ar": "سابقاً"
+  },
+  "alerts.empty": {
+    "en": "No alerts. We only ping you when something changes.",
+    "ar": "لا تنبيهات. نرسل لك فقط عند حدوث تغيير."
+  },
+  "alerts.mark.all": {
+    "en": "Mark all read",
+    "ar": "تحديد الكل كمقروء"
+  },
+  "alerts.title": {
+    "en": "Alerts",
+    "ar": "التنبيهات"
+  },
+  "alerts.today": {
+    "en": "Today",
+    "ar": "اليوم"
+  },
+  "alerts.unread": {
+    "en": "{count} unread",
+    "ar": "{count} غير مقروء"
+  },
+  "alerts.yesterday": {
+    "en": "Yesterday",
+    "ar": "أمس"
+  },
+  "app.name": {
+    "en": "SafeRoute",
+    "ar": "طريق آمن"
+  },
+  "app.tagline": {
+    "en": "Know how dangerous a place is before you go.",
+    "ar": "اعرف مدى خطورة المكان قبل أن تذهب."
+  },
+  "auth.age.band": {
+    "en": "Age band",
+    "ar": "الفئة العمرية"
+  },
+  "auth.email": {
+    "en": "Email",
+    "ar": "البريد الإلكتروني"
+  },
+  "auth.field.emailPh": {
+    "en": "name@email.com",
+    "ar": "name@email.com"
+  },
+  "auth.field.passwordPh": {
+    "en": "••••••••",
+    "ar": "••••••••"
+  },
+  "auth.forgot.backLogin": {
+    "en": "Back to log in",
+    "ar": "العودة لتسجيل الدخول"
+  },
+  "auth.forgot.body": {
+    "en": "Enter your email and we will send reset instructions if the account exists.",
+    "ar": "أدخل بريدك وسنرسل تعليمات إعادة التعيين إن كان الحساب موجوداً."
+  },
+  "auth.forgot.done.body": {
+    "en": "We sent a reset link to your email. It may take a minute to arrive.",
+    "ar": "أرسلنا رابط إعادة التعيين إلى بريدك. قد يستغرق دقيقة ليصل."
+  },
+  "auth.forgot.done.title": {
+    "en": "Check your email",
+    "ar": "تفقّد بريدك"
+  },
+  "auth.forgot.heading": {
+    "en": "Forgot your password?",
+    "ar": "نسيت كلمة المرور؟"
+  },
+  "auth.forgot.link": {
+    "en": "Forgot password?",
+    "ar": "نسيت كلمة المرور؟"
+  },
+  "auth.forgot.resend": {
+    "en": "Send again",
+    "ar": "أرسل مرة أخرى"
+  },
+  "auth.forgot.send": {
+    "en": "Send link",
+    "ar": "أرسل الرابط"
+  },
+  "auth.forgot.sent": {
+    "en": "If the account exists, an email is on its way.",
+    "ar": "إن كان الحساب موجوداً فستصلك رسالة."
+  },
+  "auth.forgot.sub": {
+    "en": "Enter your email and we will send you a link to set a new one.",
+    "ar": "أدخل بريدك الإلكتروني وسنرسل لك رابطاً لتعيين كلمة جديدة."
+  },
+  "auth.forgot.title": {
+    "en": "Reset your password",
+    "ar": "إعادة تعيين كلمة المرور"
+  },
+  "auth.hide": {
+    "en": "Hide",
+    "ar": "إخفاء"
+  },
+  "auth.login.action": {
+    "en": "Log in",
+    "ar": "تسجيل الدخول"
+  },
+  "auth.login.guest": {
+    "en": "Continue as guest",
+    "ar": "المتابعة كزائر"
+  },
+  "auth.login.noAccount": {
+    "en": "No account yet?",
+    "ar": "ليس لديك حساب؟"
+  },
+  "auth.login.signup": {
+    "en": "Sign up",
+    "ar": "أنشئ حساباً"
+  },
+  "auth.login.sub": {
+    "en": "Log in to keep your places and alerts.",
+    "ar": "سجّل الدخول لحفظ أماكنك وتنبيهاتك."
+  },
+  "auth.login.subtitle": {
+    "en": "Sign in to see your trips and alerts.",
+    "ar": "سجّل الدخول لرؤية رحلاتك وتنبيهاتك."
+  },
+  "auth.login.title": {
+    "en": "Welcome back",
+    "ar": "أهلاً بعودتك"
+  },
+  "auth.logout": {
+    "en": "Log out",
+    "ar": "تسجيل الخروج"
+  },
+  "auth.onboarding.body": {
+    "en": "This tunes the risk estimate to how you move around.",
+    "ar": "هذا يضبط تقدير المخاطر حسب طريقة تنقلك."
+  },
+  "auth.onboarding.q1": {
+    "en": "How do you usually travel?",
+    "ar": "كيف تتنقل عادةً؟"
+  },
+  "auth.onboarding.title": {
+    "en": "About you",
+    "ar": "نبذة عنك"
+  },
+  "auth.onboarding.why": {
+    "en": "Age changes how serious an accident can be.",
+    "ar": "العمر يؤثر على مدى خطورة الحادث."
+  },
+  "auth.or": {
+    "en": "or",
+    "ar": "أو"
+  },
+  "auth.password": {
+    "en": "Password",
+    "ar": "كلمة المرور"
+  },
+  "auth.show": {
+    "en": "Show",
+    "ar": "إظهار"
+  },
+  "auth.signup.action": {
+    "en": "Sign up",
+    "ar": "إنشاء الحساب"
+  },
+  "auth.signup.create": {
+    "en": "Create account",
+    "ar": "إنشاء الحساب"
+  },
+  "auth.signup.fullname": {
+    "en": "Full name",
+    "ar": "الاسم الكامل"
+  },
+  "auth.signup.have": {
+    "en": "Already have an account?",
+    "ar": "لديك حساب بالفعل؟"
+  },
+  "auth.signup.name": {
+    "en": "Display name",
+    "ar": "الاسم"
+  },
+  "auth.signup.namePh": {
+    "en": "Your name",
+    "ar": "اسمك"
+  },
+  "auth.signup.rule": {
+    "en": "At least 8 characters",
+    "ar": "8 أحرف على الأقل"
+  },
+  "auth.signup.sub": {
+    "en": "Save places and get danger alerts.",
+    "ar": "احفظ أماكنك واحصل على تنبيهات الخطر."
+  },
+  "auth.signup.subtitle": {
+    "en": "It takes less than a minute.",
+    "ar": "لن يستغرق أكثر من دقيقة."
+  },
+  "auth.signup.terms": {
+    "en": "I agree to the terms and privacy policy",
+    "ar": "أوافق على الشروط وسياسة الخصوصية"
+  },
+  "auth.signup.title": {
+    "en": "Create your account",
+    "ar": "أنشئ حسابك"
+  },
+  "auth.transport.bicycle": {
+    "en": "Bicycle",
+    "ar": "دراجة"
+  },
+  "auth.transport.car": {
+    "en": "Car",
+    "ar": "سيارة"
+  },
+  "auth.transport.motorcycle": {
+    "en": "Motorbike",
+    "ar": "دراجة نارية"
+  },
+  "auth.transport.walking": {
+    "en": "Walking",
+    "ar": "مشياً"
+  },
+  "best.body": {
+    "en": "Hours ranked by the model for this place and date.",
+    "ar": "ساعات مرتبة حسب النموذج لهذا المكان والتاريخ."
+  },
+  "best.hero.meta": {
+    "en": "Daylight, dry roads, light traffic area",
+    "ar": "نهار، طرق جافة، منطقة خفيفة الازدحام"
+  },
+  "best.note": {
+    "en": "Uses the same AI model with tomorrow’s weather forecast and sunset time.",
+    "ar": "يستخدم نفس نموذج الذكاء الاصطناعي مع توقعات طقس الغد ووقت الغروب."
+  },
+  "best.now": {
+    "en": "Now",
+    "ar": "الآن"
+  },
+  "best.other": {
+    "en": "All times",
+    "ar": "كل الأوقات"
+  },
+  "best.remind": {
+    "en": "Remind me at {time}",
+    "ar": "ذكّرني الساعة {time}"
+  },
+  "best.remind.done": {
+    "en": "Reminder set for {time}",
+    "ar": "تم ضبط التذكير الساعة {time}"
+  },
+  "best.row.caution.dusk": {
+    "en": "Getting dark",
+    "ar": "يقترب الظلام"
+  },
+  "best.row.caution.night": {
+    "en": "Dark and rain",
+    "ar": "ظلام ومطر"
+  },
+  "best.row.danger": {
+    "en": "Dark, wet, 60 mph road",
+    "ar": "ظلام، طريق مبلل، سرعة 60 ميل"
+  },
+  "best.row.safe": {
+    "en": "Daylight, dry",
+    "ar": "نهار، طريق جاف"
+  },
+  "best.row.safe.last": {
+    "en": "Last full daylight",
+    "ar": "آخر ساعات النهار الكامل"
+  },
+  "best.title": {
+    "en": "Best time to leave",
+    "ar": "أفضل وقت للخروج"
+  },
+  "best.today": {
+    "en": "Safest time today",
+    "ar": "أأمن وقت اليوم"
+  },
+  "check.action": {
+    "en": "Check the route",
+    "ar": "افحص المسار"
+  },
+  "check.auto": {
+    "en": "We add the weather and light for you.",
+    "ar": "سنضيف الطقس والإضاءة تلقائياً."
+  },
+  "check.dest.empty": {
+    "en": "Choose a destination",
+    "ar": "اختر وجهة"
+  },
+  "check.destination": {
+    "en": "To",
+    "ar": "إلى"
+  },
+  "check.go": {
+    "en": "Check",
+    "ar": "افحص"
+  },
+  "check.mode": {
+    "en": "How",
+    "ar": "طريقة التنقل"
+  },
+  "check.need.points": {
+    "en": "Pick a start and a destination first.",
+    "ar": "اختر نقطة بداية ووجهة أولاً."
+  },
+  "check.now": {
+    "en": "Leave now",
+    "ar": "الانطلاق الآن"
+  },
+  "check.origin": {
+    "en": "From",
+    "ar": "من"
+  },
+  "check.q.dest": {
+    "en": "Where are you going?",
+    "ar": "إلى أين تذهب؟"
+  },
+  "check.q.mode": {
+    "en": "How are you travelling?",
+    "ar": "كيف ستتنقل؟"
+  },
+  "check.q.when": {
+    "en": "When?",
+    "ar": "متى؟"
+  },
+  "check.slot.evening": {
+    "en": "Evening",
+    "ar": "مساءً"
+  },
+  "check.slot.morning": {
+    "en": "Morning",
+    "ar": "صباحاً"
+  },
+  "check.slot.night": {
+    "en": "Night",
+    "ar": "ليلاً"
+  },
+  "check.slot.noon": {
+    "en": "Noon",
+    "ar": "ظهراً"
+  },
+  "check.title": {
+    "en": "Check my trip",
+    "ar": "افحص رحلتك"
+  },
+  "check.when": {
+    "en": "When",
+    "ar": "الوقت"
+  },
+  "check.when.later": {
+    "en": "Later",
+    "ar": "لاحقاً"
+  },
+  "check.when.now": {
+    "en": "Now",
+    "ar": "الآن"
+  },
+  "common.back": {
+    "en": "Back",
+    "ar": "رجوع"
+  },
+  "common.cancel": {
+    "en": "Cancel",
+    "ar": "إلغاء"
+  },
+  "common.close": {
+    "en": "Close",
+    "ar": "إغلاق"
+  },
+  "common.continue": {
+    "en": "Continue",
+    "ar": "متابعة"
+  },
+  "common.done": {
+    "en": "Done",
+    "ar": "تم"
+  },
+  "common.error.generic": {
+    "en": "Something went wrong. Please try again.",
+    "ar": "حدث خطأ ما. حاول مرة أخرى."
+  },
+  "common.error.model": {
+    "en": "The risk model is not ready on the server yet.",
+    "ar": "نموذج المخاطر غير جاهز على الخادم بعد."
+  },
+  "common.error.network": {
+    "en": "No connection to the SafeRoute server.",
+    "ar": "لا يوجد اتصال بخادم طريق آمن."
+  },
+  "common.km": {
+    "en": "{value} km",
+    "ar": "{value} كم"
+  },
+  "common.loading": {
+    "en": "Loading…",
+    "ar": "جارٍ التحميل…"
+  },
+  "common.next": {
+    "en": "Next",
+    "ar": "التالي"
+  },
+  "common.offline": {
+    "en": "You are offline. Showing the last saved data.",
+    "ar": "أنت غير متصل. تُعرض آخر بيانات محفوظة."
+  },
+  "common.offline.saved": {
+    "en": "You are offline. Showing the map saved on {date}.",
+    "ar": "أنت غير متصل. تُعرض الخريطة المحفوظة بتاريخ {date}."
+  },
+  "common.retry": {
+    "en": "Retry",
+    "ar": "إعادة المحاولة"
+  },
+  "common.save": {
+    "en": "Save",
+    "ar": "حفظ"
+  },
+  "common.search": {
+    "en": "Search",
+    "ar": "بحث"
+  },
+  "common.skip": {
+    "en": "Skip",
+    "ar": "تخطي"
+  },
+  "compare.area.a": {
+    "en": "AREA A",
+    "ar": "المنطقة أ"
+  },
+  "compare.area.b": {
+    "en": "AREA B",
+    "ar": "المنطقة ب"
+  },
+  "compare.note": {
+    "en": "Based on five years of police-recorded accidents in each area.",
+    "ar": "مبنية على خمس سنوات من حوادث الشرطة المسجلة في كل منطقة."
+  },
+  "compare.pick": {
+    "en": "Pick two areas",
+    "ar": "اختر منطقتين"
+  },
+  "compare.result": {
+    "en": "Result",
+    "ar": "النتيجة"
+  },
+  "compare.row.night": {
+    "en": "At night",
+    "ar": "ليلاً"
+  },
+  "compare.row.rain": {
+    "en": "In rain",
+    "ar": "عند المطر"
+  },
+  "compare.row.spots": {
+    "en": "Danger spots",
+    "ar": "أماكن خطيرة"
+  },
+  "compare.safer": {
+    "en": "Safer",
+    "ar": "الأكثر أماناً"
+  },
+  "compare.save": {
+    "en": "Save comparison",
+    "ar": "احفظ المقارنة"
+  },
+  "compare.similar": {
+    "en": "About the same",
+    "ar": "متقاربان"
+  },
+  "compare.tab.car": {
+    "en": "By car",
+    "ar": "بالسيارة"
+  },
+  "compare.tab.walking": {
+    "en": "On foot",
+    "ar": "مشياً"
+  },
+  "compare.title": {
+    "en": "Compare areas",
+    "ar": "قارن المناطق"
+  },
+  "compare.verdict.car": {
+    "en": "{area} is safer for driving",
+    "ar": "{area} أأمن للقيادة"
+  },
+  "compare.verdict.walking": {
+    "en": "{area} is a little safer on foot",
+    "ar": "{area} أأمن قليلاً للمشي"
+  },
+  "drive.ahead": {
+    "en": "Ahead of you",
+    "ar": "أمامك"
+  },
+  "drive.arrive": {
+    "en": "Arrive {time}",
+    "ar": "الوصول {time}"
+  },
+  "drive.danger.ahead": {
+    "en": "DANGER SPOT AHEAD",
+    "ar": "مكان خطير أمامك"
+  },
+  "drive.danger.distance": {
+    "en": "400 m",
+    "ar": "400 م"
+  },
+  "drive.danger.notes": {
+    "en": "Junction · serious accidents after dark",
+    "ar": "تقاطع · حوادث خطيرة بعد المغرب"
+  },
+  "drive.danger.sub": {
+    "en": "danger spots on your route",
+    "ar": "أماكن خطيرة على مسارك"
+  },
+  "drive.end": {
+    "en": "End trip",
+    "ar": "إنهاء الرحلة"
+  },
+  "drive.left.count": {
+    "en": "{count} left",
+    "ar": "{count} متبقية"
+  },
+  "drive.left.label": {
+    "en": "Danger spots on the way",
+    "ar": "أماكن خطيرة متبقية"
+  },
+  "drive.minutes": {
+    "en": "{count} min",
+    "ar": "{count} دقيقة"
+  },
+  "drive.slowdown": {
+    "en": "Slow down",
+    "ar": "خفّف السرعة"
+  },
+  "drive.slowdown.speed": {
+    "en": "Slow down to 30",
+    "ar": "خفّف السرعة إلى 30"
+  },
+  "drive.sos": {
+    "en": "Emergency",
+    "ar": "طوارئ"
+  },
+  "drive.speed": {
+    "en": "Speed",
+    "ar": "السرعة"
+  },
+  "drive.title": {
+    "en": "Drive mode",
+    "ar": "وضع القيادة"
+  },
+  "drive.voice": {
+    "en": "Voice alerts",
+    "ar": "التنبيه الصوتي"
+  },
+  "drive.zone": {
+    "en": "Danger zone on your route",
+    "ar": "منطقة خطر على مسارك"
+  },
+  "drive.zone.distance": {
+    "en": "Danger zone for the next 600 m",
+    "ar": "منطقة خطر لمسافة 600 م"
+  },
+  "filter.apply": {
+    "en": "Show on map",
+    "ar": "اعرض على الخريطة"
+  },
+  "filter.mode.walking": {
+    "en": "On foot",
+    "ar": "مشياً"
+  },
+  "filter.reset": {
+    "en": "Reset",
+    "ar": "إعادة ضبط"
+  },
+  "filter.serious": {
+    "en": "Serious accidents only",
+    "ar": "الحوادث الخطيرة فقط"
+  },
+  "filter.serious.note": {
+    "en": "Hide minor accidents",
+    "ar": "إخفاء الحوادث البسيطة"
+  },
+  "filter.showing": {
+    "en": "The map will show",
+    "ar": "ستعرض الخريطة"
+  },
+  "filter.summary.all": {
+    "en": "all accidents",
+    "ar": "كل الحوادث"
+  },
+  "filter.summary.serious": {
+    "en": "serious only",
+    "ar": "الخطيرة فقط"
+  },
+  "filter.title": {
+    "en": "Map filter",
+    "ar": "تصفية الخريطة"
+  },
+  "filter.when": {
+    "en": "When?",
+    "ar": "متى؟"
+  },
+  "filter.when.any": {
+    "en": "Any time",
+    "ar": "أي وقت"
+  },
+  "filter.when.night": {
+    "en": "At night",
+    "ar": "ليلاً"
+  },
+  "filter.when.rain": {
+    "en": "In rain",
+    "ar": "عند المطر"
+  },
+  "filter.who": {
+    "en": "Who is travelling?",
+    "ar": "من الذي يتحرك؟"
+  },
+  "home.alerts": {
+    "en": "Alerts",
+    "ar": "التنبيهات"
+  },
+  "home.check.trip": {
+    "en": "Check my trip",
+    "ar": "افحص رحلتك"
+  },
+  "home.filter": {
+    "en": "Filter",
+    "ar": "تصفية"
+  },
+  "home.layer.radius": {
+    "en": "Search radius",
+    "ar": "نطاق البحث"
+  },
+  "home.layer.year": {
+    "en": "Year",
+    "ar": "السنة"
+  },
+  "home.legend": {
+    "en": "Risk map",
+    "ar": "خريطة المخاطر"
+  },
+  "home.legend.caution": {
+    "en": "Caution",
+    "ar": "حذر"
+  },
+  "home.legend.danger": {
+    "en": "High risk",
+    "ar": "خطورة عالية"
+  },
+  "home.legend.safe": {
+    "en": "Safer",
+    "ar": "أكثر أماناً"
+  },
+  "home.locate": {
+    "en": "My location",
+    "ar": "موقعي"
+  },
+  "home.near.you": {
+    "en": "Your area right now",
+    "ar": "منطقتك الآن"
+  },
+  "home.nearest": {
+    "en": "Nearest you",
+    "ar": "الأقرب إليك"
+  },
+  "home.offline": {
+    "en": "Offline — showing the saved map",
+    "ar": "غير متصل — تُعرض الخريطة المحفوظة"
+  },
+  "home.route": {
+    "en": "Safest route",
+    "ar": "أأمن طريق"
+  },
+  "home.saved": {
+    "en": "Saved",
+    "ar": "المحفوظة"
+  },
+  "home.search.cta": {
+    "en": "Where are you going?",
+    "ar": "إلى أين تذهب؟"
+  },
+  "home.search.hint": {
+    "en": "Search a street, area or postcode",
+    "ar": "ابحث عن شارع أو منطقة أو رمز بريدي"
+  },
+  "home.status.loading": {
+    "en": "Loading the map…",
+    "ar": "جارٍ تحميل الخريطة…"
+  },
+  "home.title": {
+    "en": "Where are you heading?",
+    "ar": "إلى أين أنت ذاهب؟"
+  },
+  "how.can.one": {
+    "en": "Tell you how serious an accident could be",
+    "ar": "يخبرك بمدى خطورة الحادث إن وقع"
+  },
+  "how.can.three": {
+    "en": "Warn you before you reach them",
+    "ar": "ينبّهك قبل أن تصل إليها"
+  },
+  "how.can.title": {
+    "en": "What it can do",
+    "ar": "ما الذي يستطيعه"
+  },
+  "how.can.two": {
+    "en": "Show danger spots on the map",
+    "ar": "يعرض الأماكن الخطيرة على الخريطة"
+  },
+  "how.cant.one": {
+    "en": "Predict that an accident will happen",
+    "ar": "لا يتنبأ بوقوع حادث"
+  },
+  "how.cant.title": {
+    "en": "What it cannot do",
+    "ar": "ما الذي لا يستطيعه"
+  },
+  "how.cant.two": {
+    "en": "See live traffic or other drivers",
+    "ar": "لا يرى الزحام الحي أو السائقين الآخرين"
+  },
+  "how.p1.body": {
+    "en": "We train on official road-safety records: place, time, weather, road type and how serious the injuries were.",
+    "ar": "ندرّب على سجلات رسمية لسلامة الطرق: المكان والوقت والطقس ونوع الطريق وخطورة الإصابات."
+  },
+  "how.p1.title": {
+    "en": "1. Real crash data",
+    "ar": "١. بيانات حوادث حقيقية"
+  },
+  "how.p2.body": {
+    "en": "For a place and a moment, the model estimates how likely an injury would be serious or fatal if a crash happened there.",
+    "ar": "لمكان وزمن معينين، يقدّر النموذج احتمال أن تكون الإصابة خطيرة أو قاتلة إذا حدث حادث هناك."
+  },
+  "how.p2.title": {
+    "en": "2. A probability, not a promise",
+    "ar": "٢. احتمال لا وعد"
+  },
+  "how.p3.body": {
+    "en": "The map colours come from counting recorded collisions per cell, not from the model.",
+    "ar": "ألوان الخريطة مبنية على عدّ الحوادث المسجلة لكل خلية، وليس من النموذج."
+  },
+  "how.p3.title": {
+    "en": "3. Hotspots are separate",
+    "ar": "٣. نقاط الخطورة منفصلة"
+  },
+  "how.p4.body": {
+    "en": "We store the trips and alerts you create, never continuous location history.",
+    "ar": "نحفظ الرحلات والتنبيهات التي تنشئها، ولا نحفظ سجل موقعك باستمرار."
+  },
+  "how.p4.title": {
+    "en": "4. Your data stays small",
+    "ar": "٤. بياناتك محدودة"
+  },
+  "how.source": {
+    "en": "Data: UK Department for Transport, Road Safety Open Data · Open Government Licence v3.0",
+    "ar": "البيانات: وزارة النقل البريطانية، بيانات السلامة المرورية المفتوحة · رخصة الحكومة المفتوحة v3.0"
+  },
+  "how.step1.body": {
+    "en": "Five years of injury accidents reported to the police in Great Britain.",
+    "ar": "خمس سنوات من حوادث الإصابات المسجلة لدى الشرطة في بريطانيا."
+  },
+  "how.step1.title": {
+    "en": "Police records",
+    "ar": "سجلات الشرطة"
+  },
+  "how.step2.body": {
+    "en": "It learns which conditions made accidents more serious: light, weather, road and speed.",
+    "ar": "يتعلم أي الظروف جعلت الحوادث أخطر: الإضاءة والطقس والطريق والسرعة."
+  },
+  "how.step2.title": {
+    "en": "The AI learns",
+    "ar": "الذكاء الاصطناعي يتعلم"
+  },
+  "how.step3.body": {
+    "en": "Safe, Careful or Danger, with the reason in plain words.",
+    "ar": "آمن أو انتبه أو خطر، مع السبب بكلمات واضحة."
+  },
+  "how.step3.title": {
+    "en": "A simple answer",
+    "ar": "إجابة بسيطة"
+  },
+  "how.title": {
+    "en": "How it works",
+    "ar": "كيف يعمل"
+  },
+  "map.risk.cells": {
+    "en": "{count} cells shown",
+    "ar": "{count} خلية معروضة"
+  },
+  "onboarding.one": {
+    "en": "See risk before you drive",
+    "ar": "اعرف الخطورة قبل أن تقود"
+  },
+  "onboarding.one.body": {
+    "en": "The map colours every cell by recorded crash severity.",
+    "ar": "تلوّن الخريطة كل خلية حسب خطورة الحوادث المسجلة."
+  },
+  "onboarding.skip": {
+    "en": "Skip",
+    "ar": "تخطّي"
+  },
+  "onboarding.slide1.body": {
+    "en": "Tell us where you are headed. We tell you how safe the trip is, in one simple word.",
+    "ar": "قل لنا وجهتك، ونخبرك بمدى أمان رحلتك في كلمة واحدة بسيطة."
+  },
+  "onboarding.slide1.title": {
+    "en": "Know the risk before you go",
+    "ar": "اعرف الخطر قبل أن تنطلق"
+  },
+  "onboarding.slide2.body": {
+    "en": "Green is safe, orange needs care, red is dangerous. Built from five years of police accident records.",
+    "ar": "الأخضر آمن، والبرتقالي يحتاج حذراً، والأحمر خطير. مبني على خمس سنوات من سجلات حوادث الشرطة."
+  },
+  "onboarding.slide2.title": {
+    "en": "See danger spots on the map",
+    "ar": "شاهد الأماكن الخطيرة على الخريطة"
+  },
+  "onboarding.slide3.body": {
+    "en": "A short alert before a danger spot, so you can slow down in time.",
+    "ar": "تنبيه قصير قبل المكان الخطير، لتخفيف السرعة في الوقت المناسب."
+  },
+  "onboarding.slide3.title": {
+    "en": "A warning while you drive",
+    "ar": "تنبيه أثناء القيادة"
+  },
+  "onboarding.start": {
+    "en": "Get started",
+    "ar": "ابدأ"
+  },
+  "onboarding.three": {
+    "en": "Alerts for your places",
+    "ar": "تنبيهات لأماكنك"
+  },
+  "onboarding.three.body": {
+    "en": "We tell you when a place you saved gets riskier.",
+    "ar": "نخبرك عندما تزداد خطورة مكان حفظته."
+  },
+  "onboarding.title": {
+    "en": "Welcome to SafeRoute",
+    "ar": "مرحباً بك في طريق آمن"
+  },
+  "onboarding.two": {
+    "en": "Pick the safer way",
+    "ar": "اختر الطريق الأكثر أماناً"
+  },
+  "onboarding.two.body": {
+    "en": "Compare two routes by risk, not just by minutes.",
+    "ar": "قارن مسارين بالخطورة لا بالدقائق فقط."
+  },
+  "permissions.allow": {
+    "en": "Allow",
+    "ar": "سماح"
+  },
+  "permissions.allowed": {
+    "en": "Allowed",
+    "ar": "تم"
+  },
+  "permissions.city.birmingham": {
+    "en": "Birmingham",
+    "ar": "برمنغهام"
+  },
+  "permissions.city.london": {
+    "en": "London",
+    "ar": "لندن"
+  },
+  "permissions.city.manchester": {
+    "en": "Manchester",
+    "ar": "مانشستر"
+  },
+  "permissions.city.mine": {
+    "en": "My location",
+    "ar": "موقعي"
+  },
+  "permissions.location": {
+    "en": "Location",
+    "ar": "الموقع"
+  },
+  "permissions.location.why": {
+    "en": "Used to find the nearest risk cells while you drive.",
+    "ar": "يُستخدم لإيجاد أقرب نقاط الخطورة أثناء القيادة."
+  },
+  "permissions.location.why.short": {
+    "en": "See danger near you",
+    "ar": "لمعرفة الخطر بالقرب منك"
+  },
+  "permissions.notifications": {
+    "en": "Notifications",
+    "ar": "الإشعارات"
+  },
+  "permissions.notifications.why": {
+    "en": "Alerts when a saved area gets riskier.",
+    "ar": "تنبيهات عندما تزداد خطورة منطقة محفوظة."
+  },
+  "permissions.notifications.why.short": {
+    "en": "Get warned before dangerous places",
+    "ar": "لتنبيهك قبل الأماكن الخطيرة"
+  },
+  "permissions.out.body": {
+    "en": "Our data covers British roads only. Choose a demo city to try the app.",
+    "ar": "بياناتنا تغطي طرق بريطانيا فقط. اختر مدينة تجريبية لتجربة التطبيق."
+  },
+  "permissions.out.title": {
+    "en": "Not in Great Britain?",
+    "ar": "لست في بريطانيا؟"
+  },
+  "permissions.sub": {
+    "en": "So we can show the risk around you and warn you in time.",
+    "ar": "لنعرض لك الخطر من حولك وننبّهك في الوقت المناسب."
+  },
+  "permissions.title": {
+    "en": "Permissions",
+    "ar": "الأذونات"
+  },
+  "permissions.two_quick_permissions": {
+    "en": "Two quick permissions",
+    "ar": "إذنان سريعان"
+  },
+  "place.best.time": {
+    "en": "Best time to leave",
+    "ar": "أفضل وقت للانطلاق"
+  },
+  "place.check.here": {
+    "en": "Check risk here",
+    "ar": "افحص الخطورة هنا"
+  },
+  "place.check.trip.here": {
+    "en": "Check a trip here",
+    "ar": "افحص رحلة إلى هنا"
+  },
+  "place.collisions": {
+    "en": "Collisions",
+    "ar": "الحوادث"
+  },
+  "place.factor.condition": {
+    "en": "Most often in {condition}",
+    "ar": "غالباً في {condition}"
+  },
+  "place.factor.hour": {
+    "en": "Peak hour {hour}",
+    "ar": "ساعة الذروة {hour}"
+  },
+  "place.factor.ksi": {
+    "en": "{ksi} serious or fatal collisions",
+    "ar": "{ksi} إصابة خطيرة أو وفاة"
+  },
+  "place.factor.ksi.rate": {
+    "en": "{percent} of the collisions are serious or fatal",
+    "ar": "{percent} من الحوادث خطيرة أو وفاة"
+  },
+  "place.factor.risk": {
+    "en": "Risk index {score} out of 100",
+    "ar": "مؤشر الخطورة {score} من 100"
+  },
+  "place.factor.worst": {
+    "en": "Worst cell {cell}",
+    "ar": "أخطر خلية {cell}"
+  },
+  "place.ksi": {
+    "en": "Serious or fatal",
+    "ar": "إصابات خطيرة أو وفيات"
+  },
+  "place.most.dangerous": {
+    "en": "Most dangerous",
+    "ar": "يكون أخطر"
+  },
+  "place.report": {
+    "en": "Area report",
+    "ar": "تقرير المنطقة"
+  },
+  "place.risk.index": {
+    "en": "Risk index",
+    "ar": "مؤشر الخطورة"
+  },
+  "place.sentence": {
+    "en": "{collisions} recorded collisions here, {ksi} of them serious or fatal.",
+    "ar": "سُجّل هنا {collisions} حادثاً، منها {ksi} إصابة خطيرة أو وفاة."
+  },
+  "place.sentence.danger": {
+    "en": "Many accidents happen here, and they are often serious.",
+    "ar": "تقع هنا حوادث كثيرة، وغالباً ما تكون خطيرة."
+  },
+  "place.tip.caution": {
+    "en": "Keep your speed low here and stay alert when traffic is heavy.",
+    "ar": "خفّف السرعة هنا وابقَ منتبهاً عند ازدحام الطريق."
+  },
+  "place.tip.danger": {
+    "en": "Slow down before the junction and watch for bikes on your side.",
+    "ar": "خفّف السرعة قبل التقاطع وانتبه للدراجات بجانبك."
+  },
+  "place.tip.safe": {
+    "en": "Few serious crashes are recorded here. Keep to your usual safe habits.",
+    "ar": "الحوادث الخطيرة هنا قليلة. حافظ على عاداتك الآمنة."
+  },
+  "place.title": {
+    "en": "Place details",
+    "ar": "تفاصيل المكان"
+  },
+  "place.trend": {
+    "en": "Trend",
+    "ar": "الاتجاه"
+  },
+  "profile.age": {
+    "en": "My age group",
+    "ar": "فئتي العمرية"
+  },
+  "profile.age.1": {
+    "en": "17–24",
+    "ar": "17–24"
+  },
+  "profile.age.2": {
+    "en": "25–44",
+    "ar": "25–44"
+  },
+  "profile.age.3": {
+    "en": "45–64",
+    "ar": "45–64"
+  },
+  "profile.age.4": {
+    "en": "65+",
+    "ar": "65+"
+  },
+  "profile.emailLabel": {
+    "en": "Email",
+    "ar": "البريد الإلكتروني"
+  },
+  "profile.mode.bicycle": {
+    "en": "Bicycle",
+    "ar": "دراجة هوائية"
+  },
+  "profile.mode.car": {
+    "en": "Car",
+    "ar": "سيارة"
+  },
+  "profile.mode.motorcycle": {
+    "en": "Motorbike",
+    "ar": "دراجة نارية"
+  },
+  "profile.mode.walking": {
+    "en": "On foot",
+    "ar": "مشياً"
+  },
+  "profile.nameLabel": {
+    "en": "Name",
+    "ar": "الاسم"
+  },
+  "profile.photo": {
+    "en": "Change photo",
+    "ar": "تغيير الصورة"
+  },
+  "profile.title": {
+    "en": "My profile",
+    "ar": "ملفي الشخصي"
+  },
+  "profile.travel": {
+    "en": "I usually travel by",
+    "ar": "أتنقل عادةً بـ"
+  },
+  "profile.why": {
+    "en": "Age and travel mode help the AI judge risk more accurately. They stay on your phone and are never shared.",
+    "ar": "العمر ووسيلة التنقل يساعدان الذكاء الاصطناعي على تقدير الخطر بدقة أكبر. تبقى على هاتفك ولا تُشارك أبداً."
+  },
+  "report.all.trips": {
+    "en": "See all trips",
+    "ar": "كل الرحلات"
+  },
+  "report.area": {
+    "en": "Compare areas",
+    "ar": "قارن المناطق"
+  },
+  "report.band.safe": {
+    "en": "Safe",
+    "ar": "آمنة"
+  },
+  "report.busiest": {
+    "en": "Busiest area",
+    "ar": "أكثر منطقة ازدحاماً"
+  },
+  "report.last.week": {
+    "en": "Last week",
+    "ar": "الأسبوع الماضي"
+  },
+  "report.stat.alerts": {
+    "en": "Alerts you received",
+    "ar": "تنبيهات وصلتك"
+  },
+  "report.stat.danger.spots": {
+    "en": "Danger spots passed",
+    "ar": "أماكن خطيرة مررت بها"
+  },
+  "report.stat.safest.day": {
+    "en": "Safest day",
+    "ar": "أأمن يوم"
+  },
+  "report.this.week": {
+    "en": "This week",
+    "ar": "هذا الأسبوع"
+  },
+  "report.tips": {
+    "en": "Tips for you",
+    "ar": "نصائح لك"
+  },
+  "report.title": {
+    "en": "Weekly report",
+    "ar": "التقرير الأسبوعي"
+  },
+  "report.trips": {
+    "en": "trips",
+    "ar": "رحلات"
+  },
+  "report.week": {
+    "en": "This week",
+    "ar": "هذا الأسبوع"
+  },
+  "result.alternative": {
+    "en": "Alternative",
+    "ar": "بديل"
+  },
+  "result.compare.time": {
+    "en": "Best time instead",
+    "ar": "أفضل وقت بديل"
+  },
+  "result.distance": {
+    "en": "Distance",
+    "ar": "المسافة"
+  },
+  "result.duration": {
+    "en": "Duration",
+    "ar": "المدة"
+  },
+  "result.explain": {
+    "en": "Explain in plain words",
+    "ar": "اشرح بكلمات بسيطة"
+  },
+  "result.factors": {
+    "en": "What drives this",
+    "ar": "ما يرفع الخطورة"
+  },
+  "result.hotspots": {
+    "en": "Hotspots crossed",
+    "ar": "نقاط خطورة على المسار"
+  },
+  "result.map": {
+    "en": "See on map",
+    "ar": "على الخريطة"
+  },
+  "result.part.afternoon": {
+    "en": "afternoon",
+    "ar": "بعد الظهر"
+  },
+  "result.part.morning": {
+    "en": "morning",
+    "ar": "صباحاً"
+  },
+  "result.part.tonight": {
+    "en": "tonight",
+    "ar": "الليلة"
+  },
+  "result.pct": {
+    "en": "{pct} chance of serious injury",
+    "ar": "احتمال إصابة خطيرة {pct}"
+  },
+  "result.reason.dark": {
+    "en": "It will be dark, with no street lights",
+    "ar": "الطريق سيكون مظلماً بلا إنارة"
+  },
+  "result.reason.speed": {
+    "en": "The road has a 60 mph limit",
+    "ar": "السرعة المسموحة عالية (60 ميل)"
+  },
+  "result.safest": {
+    "en": "Safest route",
+    "ar": "المسار الأكثر أماناً"
+  },
+  "result.save": {
+    "en": "Save trip",
+    "ar": "احفظ الرحلة"
+  },
+  "result.sentence.caution": {
+    "en": "If an accident happens on this trip, it is more likely than usual to be serious.",
+    "ar": "إذا وقع حادث في هذه الرحلة، فاحتمال أن يكون خطيراً أعلى من المعتاد."
+  },
+  "result.sentence.danger": {
+    "en": "If an accident happens on this trip, it is far more likely than usual to be serious.",
+    "ar": "إذا وقع حادث في هذه الرحلة، فاحتمال أن يكون خطيراً أعلى بكثير من المعتاد."
+  },
+  "result.sentence.safe": {
+    "en": "If an accident happens on this trip, it is less likely than usual to be serious.",
+    "ar": "إذا وقع حادث في هذه الرحلة، فاحتمال أن يكون خطيراً أقل من المعتاد."
+  },
+  "result.start": {
+    "en": "Start driving",
+    "ar": "ابدأ القيادة"
+  },
+  "result.tip.title": {
+    "en": "Make it safer",
+    "ar": "اجعلها أكثر أماناً"
+  },
+  "result.title": {
+    "en": "Your route risk",
+    "ar": "خطورة مسارك"
+  },
+  "result.why": {
+    "en": "Why?",
+    "ar": "لماذا؟"
+  },
+  "risk.caution": {
+    "en": "Careful",
+    "ar": "انتبه"
+  },
+  "risk.danger": {
+    "en": "Danger",
+    "ar": "خطر"
+  },
+  "risk.probability": {
+    "en": "Chance of a serious injury",
+    "ar": "احتمال الإصابة الخطيرة"
+  },
+  "risk.safe": {
+    "en": "Safe",
+    "ar": "آمن"
+  },
+  "risk.score": {
+    "en": "Risk score",
+    "ar": "درجة الخطورة"
+  },
+  "route.change": {
+    "en": "Change",
+    "ar": "تغيير"
+  },
+  "route.from": {
+    "en": "My location",
+    "ar": "موقعي"
+  },
+  "route.go": {
+    "en": "Start with alerts",
+    "ar": "ابدأ مع التنبيهات"
+  },
+  "route.meta.avoids": {
+    "en": "avoids {count} danger spots",
+    "ar": "يتجنب {count} أماكن خطيرة"
+  },
+  "route.meta.passes": {
+    "en": "passes {count} danger spots",
+    "ar": "يمر بـ {count} أماكن خطيرة"
+  },
+  "route.title": {
+    "en": "Safest route",
+    "ar": "أأمن طريق"
+  },
+  "saved.add": {
+    "en": "Add a place",
+    "ar": "أضف مكاناً"
+  },
+  "saved.addCta": {
+    "en": "+ Add a place",
+    "ar": "+ أضف مكاناً"
+  },
+  "saved.empty": {
+    "en": "Nothing saved yet.",
+    "ar": "لا يوجد شيء محفوظ بعد."
+  },
+  "saved.places": {
+    "en": "Places",
+    "ar": "الأماكن"
+  },
+  "saved.remove": {
+    "en": "Remove",
+    "ar": "إزالة"
+  },
+  "saved.title": {
+    "en": "Saved",
+    "ar": "المحفوظات"
+  },
+  "saved.trip.label": {
+    "en": "Trip {id}",
+    "ar": "رحلة {id}"
+  },
+  "saved.trips": {
+    "en": "Trips",
+    "ar": "الرحلات"
+  },
+  "search.choose.map": {
+    "en": "Choose on the map",
+    "ar": "اختر من الخريطة"
+  },
+  "search.empty": {
+    "en": "No places matched. Try a wider area.",
+    "ar": "لا توجد نتائج. جرّب منطقة أوسع."
+  },
+  "search.recent": {
+    "en": "Recent",
+    "ar": "الأخيرة"
+  },
+  "search.title": {
+    "en": "Search a place",
+    "ar": "ابحث عن مكان"
+  },
+  "search.use.location": {
+    "en": "Use my location",
+    "ar": "استخدم موقعي"
+  },
+  "settings.account": {
+    "en": "Account",
+    "ar": "الحساب"
+  },
+  "settings.alerts": {
+    "en": "Danger alerts",
+    "ar": "تنبيهات الخطر"
+  },
+  "settings.cache.cleared": {
+    "en": "Cached data cleared.",
+    "ar": "تم مسح البيانات المؤقتة."
+  },
+  "settings.city": {
+    "en": "City",
+    "ar": "المدينة"
+  },
+  "settings.city.value": {
+    "en": "London",
+    "ar": "لندن"
+  },
+  "settings.clear.cache": {
+    "en": "Clear cached map data",
+    "ar": "امسح بيانات الخريطة"
+  },
+  "settings.compare": {
+    "en": "Compare areas",
+    "ar": "قارن بين منطقتين"
+  },
+  "settings.danger.zone": {
+    "en": "Data and privacy",
+    "ar": "البيانات والخصوصية"
+  },
+  "settings.how": {
+    "en": "How SafeRoute works",
+    "ar": "كيف يعمل طريق آمن"
+  },
+  "settings.how.can": {
+    "en": "What it can do",
+    "ar": "ما يمكنه فعله"
+  },
+  "settings.how.cannot": {
+    "en": "What it cannot do",
+    "ar": "ما لا يمكنه فعله"
+  },
+  "settings.how.plain": {
+    "en": "How it works",
+    "ar": "كيف يعمل التطبيق"
+  },
+  "settings.language": {
+    "en": "Language",
+    "ar": "اللغة"
+  },
+  "settings.notice": {
+    "en": "SafeRoute never promises you will not crash. It shows how serious a crash at a place would be, based on recorded collisions.",
+    "ar": "لا يَعِد طريق آمن بأنك لن تتعرض لحادث. يعرض مدى خطورة الإصابة في مكان ما بناءً على حوادث مسجلة."
+  },
+  "settings.permissions": {
+    "en": "Permissions",
+    "ar": "الأذونات"
+  },
+  "settings.profile": {
+    "en": "My profile",
+    "ar": "ملفي"
+  },
+  "settings.saved": {
+    "en": "Saved places & trips",
+    "ar": "الأماكن والرحلات المحفوظة"
+  },
+  "settings.sos": {
+    "en": "Emergency & contacts",
+    "ar": "الطوارئ وجهات الاتصال"
+  },
+  "settings.title": {
+    "en": "Settings",
+    "ar": "الإعدادات"
+  },
+  "settings.version": {
+    "en": "Version",
+    "ar": "الإصدار"
+  },
+  "settings.weekly": {
+    "en": "Weekly report",
+    "ar": "التقرير الأسبوعي"
+  },
+  "setup.about.sub": {
+    "en": "Risk is different for every road user. This makes your results more accurate.",
+    "ar": "الخطر يختلف من مستخدم طريق لآخر. هذا يجعل نتائجك أدق."
+  },
+  "setup.about.title": {
+    "en": "Tell us about you",
+    "ar": "أخبرنا عنك"
+  },
+  "setup.age.1": {
+    "en": "17–24",
+    "ar": "17–24"
+  },
+  "setup.age.2": {
+    "en": "25–39",
+    "ar": "25–39"
+  },
+  "setup.age.3": {
+    "en": "40–59",
+    "ar": "40–59"
+  },
+  "setup.age.4": {
+    "en": "60+",
+    "ar": "+60"
+  },
+  "setup.age.q": {
+    "en": "Your age group",
+    "ar": "فئتك العمرية"
+  },
+  "setup.age.why": {
+    "en": "Age changes how serious an accident can be.",
+    "ar": "العمر يؤثر على مدى خطورة الحادث."
+  },
+  "setup.body": {
+    "en": "We use this to tune the risk bands for you. You can change it later.",
+    "ar": "نستخدمها لضبط نطاقات الخطورة لك. يمكنك تغييرها لاحقاً."
+  },
+  "setup.mode.q": {
+    "en": "How do you usually travel?",
+    "ar": "كيف تتنقل عادةً؟"
+  },
+  "setup.motorbike": {
+    "en": "Motorbike",
+    "ar": "دراجة نارية"
+  },
+  "setup.start": {
+    "en": "Start",
+    "ar": "ابدأ"
+  },
+  "setup.title": {
+    "en": "Set up your profile",
+    "ar": "أعد إعداد ملفك"
+  },
+  "setup.walking": {
+    "en": "Walking",
+    "ar": "مشياً"
+  },
+  "share.action": {
+    "en": "Share",
+    "ar": "مشاركة"
+  },
+  "share.auto": {
+    "en": "Stop when I arrive",
+    "ar": "توقف عند وصولي"
+  },
+  "share.auto.note": {
+    "en": "Sharing ends by itself",
+    "ar": "تنتهي المشاركة تلقائياً"
+  },
+  "share.body": {
+    "en": "Send your route and arrival time to someone you trust.",
+    "ar": "أرسل مسارك ووقت وصولك لشخص تثق به."
+  },
+  "share.contact.nour": {
+    "en": "Nour",
+    "ar": "نور"
+  },
+  "share.follow.title": {
+    "en": "Who can follow you?",
+    "ar": "من يمكنه متابعتك؟"
+  },
+  "share.level.caution": {
+    "en": "Careful trip",
+    "ar": "رحلة تستدعي الانتباه"
+  },
+  "share.level.danger": {
+    "en": "Risky trip",
+    "ar": "رحلة خطرة"
+  },
+  "share.level.safe": {
+    "en": "Safe trip",
+    "ar": "رحلة آمنة"
+  },
+  "share.preview.label": {
+    "en": "They will receive",
+    "ar": "سيصلهم"
+  },
+  "share.send": {
+    "en": "Send link",
+    "ar": "أرسل الرابط"
+  },
+  "share.sent": {
+    "en": "Sharing live · Tap to stop",
+    "ar": "المشاركة مباشرة · اضغط للإيقاف"
+  },
+  "share.title": {
+    "en": "Share trip",
+    "ar": "شارك الرحلة"
+  },
+  "share.trip.id": {
+    "en": "Trip #{id}",
+    "ar": "رحلة #{id}"
+  },
+  "share.trip.title": {
+    "en": "Share my trip",
+    "ar": "شارك رحلتي"
+  },
+  "sos.body": {
+    "en": "Calling emergency services is not automatic. You stay in control.",
+    "ar": "الاتصال بالطوارئ ليس تلقائياً. القرار بيدك."
+  },
+  "sos.call": {
+    "en": "Call 999",
+    "ar": "اتصل بـ 999"
+  },
+  "sos.call.eu": {
+    "en": "Call 112",
+    "ar": "اتصل بـ 112"
+  },
+  "sos.calling.one": {
+    "en": "Calling {number} and sharing your location with 1 person",
+    "ar": "جارٍ الاتصال بـ {number} ومشاركة موقعك مع شخص واحد"
+  },
+  "sos.calling.other": {
+    "en": "Calling {number} and sharing your location with {count} people",
+    "ar": "جارٍ الاتصال بـ {number} ومشاركة موقعك مع {count} أشخاص"
+  },
+  "sos.contact.add": {
+    "en": "Add a contact",
+    "ar": "أضف جهة اتصال"
+  },
+  "sos.contact.ahmed": {
+    "en": "Ahmed",
+    "ar": "أحمد"
+  },
+  "sos.contact.brother": {
+    "en": "Brother",
+    "ar": "الأخ"
+  },
+  "sos.contact.family": {
+    "en": "Family",
+    "ar": "العائلة"
+  },
+  "sos.contact.mum": {
+    "en": "Mum",
+    "ar": "ماما"
+  },
+  "sos.contacts.title": {
+    "en": "Tell these people",
+    "ar": "أبلغ هؤلاء"
+  },
+  "sos.help": {
+    "en": "Press to call the local emergency number (999 in the UK). Your location is sent to the people below.",
+    "ar": "اضغط للاتصال برقم الطوارئ المحلي (999 في بريطانيا). يُرسل موقعك إلى الأشخاص أدناه."
+  },
+  "sos.location.label": {
+    "en": "YOUR LOCATION",
+    "ar": "موقعك الآن"
+  },
+  "sos.location.unknown": {
+    "en": "Location not available yet",
+    "ar": "الموقع غير متاح بعد"
+  },
+  "sos.press": {
+    "en": "Press to call",
+    "ar": "اضغط للاتصال"
+  },
+  "sos.record": {
+    "en": "Record this moment",
+    "ar": "سجّل هذه اللحظة"
+  },
+  "sos.recorded": {
+    "en": "Recorded in the app. Stay where you are if it is safe.",
+    "ar": "تم التسجيل في التطبيق. ابق في مكانك إن كان آمناً."
+  },
+  "sos.short": {
+    "en": "SOS",
+    "ar": "SOS"
+  },
+  "sos.tap.cancel": {
+    "en": "Tap to cancel",
+    "ar": "اضغط للإلغاء"
+  },
+  "sos.title": {
+    "en": "Emergency",
+    "ar": "الطوارئ"
+  },
+  "splash.tag": {
+    "en": "Know the risk before you go",
+    "ar": "اعرف الخطر قبل أن تنطلق"
+  },
+  "splash.tagline": {
+    "en": "Plan the safer way.",
+    "ar": "خطّط للطريق الأكثر أماناً."
+  },
+  "summary.again": {
+    "en": "Plan another trip",
+    "ar": "خطط لرحلة أخرى"
+  },
+  "summary.arrived": {
+    "en": "You arrived safely",
+    "ar": "وصلت بأمان"
+  },
+  "summary.log.meta": {
+    "en": "On your route",
+    "ar": "على مسارك"
+  },
+  "summary.note": {
+    "en": "You chose the safest route — well done.",
+    "ar": "اخترت أأمن طريق — أحسنت."
+  },
+  "summary.save": {
+    "en": "Save trip",
+    "ar": "حفظ الرحلة"
+  },
+  "summary.saved.minutes": {
+    "en": "Minutes saved vs the faster route",
+    "ar": "دقائق موفرة مقابل المسار الأسرع"
+  },
+  "summary.share": {
+    "en": "Share trip",
+    "ar": "شارك الرحلة"
+  },
+  "summary.stat.saved": {
+    "en": "Minutes saved",
+    "ar": "دقائق موفرة"
+  },
+  "summary.stat.spots": {
+    "en": "Danger spots passed",
+    "ar": "أماكن خطيرة مررت بها"
+  },
+  "summary.stat.trip": {
+    "en": "Your trip",
+    "ar": "رحلتك"
+  },
+  "summary.title": {
+    "en": "Trip summary",
+    "ar": "ملخص الرحلة"
+  }
+}

@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Small key/value store for tokens and user choices.
+class Preferences {
+  Preferences(this._prefs);
+
+  final SharedPreferences _prefs;
+
+  static const _kAccess = 'auth.access_token';
+  static const _kRefresh = 'auth.refresh_token';
+  static const _kUserId = 'auth.user_id';
+  static const _kEmail = 'auth.email';
+  static const _kName = 'auth.display_name';
+  static const _kRole = 'auth.role';
+  static const _kMode = 'profile.transport_mode';
+  static const _kAge = 'profile.age_band';
+  static const _kLocale = 'settings.locale';
+  static const _kOnboarded = 'settings.onboarded';
+
+  static Future<Preferences> create() async {
+    return Preferences(await SharedPreferences.getInstance());
+  }
+
+  String? get accessToken => _prefs.getString(_kAccess);
+  String? get refreshToken => _prefs.getString(_kRefresh);
+  int? get userId => _prefs.getInt(_kUserId);
+  String? get email => _prefs.getString(_kEmail);
+  String? get displayName => _prefs.getString(_kName);
+  String get role => _prefs.getString(_kRole) ?? 'guest';
+  String get transportMode => _prefs.getString(_kMode) ?? 'car';
+  String get ageBand => _prefs.getString(_kAge) ?? '25-34';
+  bool get onboardingDone => _prefs.getBool(_kOnboarded) ?? false;
+
+  bool get isLoggedIn => accessToken != null && refreshToken != null;
+
+  Locale get locale {
+    final code = _prefs.getString(_kLocale) ?? 'ar';
+    return Locale(code == 'ar' ? 'ar' : 'en');
+  }
+
+  Future<void> setLocale(String code) async {
+    await _prefs.setString(_kLocale, code == 'ar' ? 'ar' : 'en');
+  }
+
+  Future<void> setOnboarded(bool value) async {
+    await _prefs.setBool(_kOnboarded, value);
+  }
+
+  Future<void> saveTokens({
+    required String accessToken,
+    required String refreshToken,
+  }) async {
+    await _prefs.setString(_kAccess, accessToken);
+    await _prefs.setString(_kRefresh, refreshToken);
+  }
+
+  Future<void> saveUser({
+    required int id,
+    required String email,
+    required String displayName,
+    required String role,
+    String? transportMode,
+    String? ageBand,
+  }) async {
+    await _prefs.setInt(_kUserId, id);
+    await _prefs.setString(_kEmail, email);
+    await _prefs.setString(_kName, displayName);
+    await _prefs.setString(_kRole, role);
+    if (transportMode != null) await _prefs.setString(_kMode, transportMode);
+    if (ageBand != null) await _prefs.setString(_kAge, ageBand);
+  }
+
+  Future<void> saveProfile({
+    required String transportMode,
+    required String ageBand,
+  }) async {
+    await _prefs.setString(_kMode, transportMode);
+    await _prefs.setString(_kAge, ageBand);
+  }
+
+  Future<void> clearTokens() async {
+    await _prefs.remove(_kAccess);
+    await _prefs.remove(_kRefresh);
+    await _prefs.remove(_kUserId);
+    await _prefs.remove(_kRole);
+  }
+}

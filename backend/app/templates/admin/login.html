@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · SafeRoute admin</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin/vendor/css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin/vendor/css/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin/vendor/css/adminlte.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin/css/admin.css') }}">
+</head>
+<body class="login-page">
+<div class="login-box">
+  <div class="login-logo">
+    <i class="bi bi-shield-check text-primary"></i>
+    <a href="{{ url_for('admin.login_view') }}"><b>SafeRoute</b> admin</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body login-card-body">
+      <p class="login-box-msg">Sign in to manage the map, collisions and models</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert {{ 'alert-success' if category == 'ok' else 'alert-danger' }} py-2 small mb-3">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="input-group mb-3">
+          <input type="email" name="email" class="form-control" placeholder="Email" required autocomplete="username" autofocus>
+          <div class="input-group-text"><span class="bi bi-envelope"></span></div>
+        </div>
+        <div class="input-group mb-3">
+          <input type="password" name="password" class="form-control" placeholder="Password" required autocomplete="current-password">
+          <div class="input-group-text"><span class="bi bi-lock-fill"></span></div>
+        </div>
+        <div class="d-grid">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-box-arrow-in-right me-1"></i> Sign in
+          </button>
+        </div>
+      </form>
+
+      <p class="text-muted small mt-3 mb-0">
+        Seeded admin <span class="mono">admin@saferoute.app</span> · password from
+        <span class="mono">ADMIN_SEED_PASSWORD</span> in <span class="mono">backend/.env</span>.
+      </p>
+    </div>
+  </div>
+  <p class="text-center text-muted small">Cookie session · CSRF protected</p>
+</div>
+<script src="{{ url_for('static', filename='admin/vendor/js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>

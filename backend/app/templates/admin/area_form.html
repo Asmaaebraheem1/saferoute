@@ -1,0 +1,72 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ 'Edit area' if area else 'New area' }} · SafeRoute admin{% endblock %}
+{% block page_title %}{{ 'Edit area' if area else 'New area' }}{% endblock %}
+{% block crumb %}Areas{% endblock %}
+{% block page_subtitle %}Areas{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-7 col-xl-6">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-geo-alt me-1"></i> Area details</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('admin.area_save') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          {% if area %}<input type="hidden" name="id" value="{{ area.id }}">{% endif %}
+
+          <div class="mb-3">
+            <label class="form-label" for="code">Code (slug)</label>
+            <input id="code" name="code" required value="{{ area.code if area else '' }}" class="form-control" placeholder="london-camden">
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="name_en">Name (English)</label>
+              <input id="name_en" name="name_en" required value="{{ area.name_en if area else '' }}" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="name_ar">Name (Arabic)</label>
+              <input id="name_ar" name="name_ar" required dir="rtl" value="{{ area.name_ar if area else '' }}" class="form-control">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="region_en">Region (English)</label>
+              <input id="region_en" name="region_en" required value="{{ area.region_en if area else '' }}" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="region_ar">Region (Arabic)</label>
+              <input id="region_ar" name="region_ar" required dir="rtl" value="{{ area.region_ar if area else '' }}" class="form-control">
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label class="form-label" for="lat">Latitude</label>
+              <input id="lat" name="lat" required value="{{ area.lat if area else '51.5074' }}" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="lng">Longitude</label>
+              <input id="lng" name="lng" required value="{{ area.lng if area else '-0.1278' }}" class="form-control">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="population_band">Population band</label>
+              <select id="population_band" name="population_band" class="form-select">
+                {% for band in ['small', 'medium', 'large'] %}
+                <option value="{{ band }}" {{ 'selected' if area and area.population_band == band }}>{{ band }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i> Save area</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('admin.areas') }}">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

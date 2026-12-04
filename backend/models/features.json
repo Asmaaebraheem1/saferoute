@@ -1,0 +1,132 @@
+{
+  "schema": "saferoute.features.v1",
+  "target": "ksi",
+  "description": "Request-time features only. Anything measured after the crash is leakage and is excluded.",
+  "inputs": [
+    {
+      "name": "hour",
+      "type": "int",
+      "min": 0,
+      "max": 23,
+      "encoding": "cyclic",
+      "period": 24
+    },
+    {
+      "name": "day_of_week",
+      "type": "int",
+      "min": 1,
+      "max": 7,
+      "encoding": "categorical"
+    },
+    {
+      "name": "transport_mode",
+      "type": "enum",
+      "values": [
+        "car",
+        "motorcycle",
+        "bicycle",
+        "walking"
+      ],
+      "encoding": "categorical"
+    },
+    {
+      "name": "age_band",
+      "type": "enum",
+      "values": [
+        "16-24",
+        "25-34",
+        "35-44",
+        "45-54",
+        "55-64",
+        "65+"
+      ],
+      "encoding": "categorical"
+    },
+    {
+      "name": "light_conditions",
+      "type": "enum",
+      "values": [
+        "daylight",
+        "dark_lit",
+        "dark_unlit",
+        "dark_unknown"
+      ],
+      "encoding": "categorical"
+    },
+    {
+      "name": "weather_conditions",
+      "type": "enum",
+      "values": [
+        "fine",
+        "rain",
+        "snow",
+        "fog",
+        "wind",
+        "other"
+      ],
+      "encoding": "categorical"
+    },
+    {
+      "name": "road_surface_conditions",
+      "type": "enum",
+      "values": [
+        "dry",
+        "wet",
+        "snow",
+        "flood",
+        "other"
+      ],
+      "encoding": "categorical"
+    },
+    {
+      "name": "road_type",
+      "type": "enum",
+      "values": [
+        "single_carriageway",
+        "dual_carriageway",
+        "roundabout",
+        "one_way",
+        "slip_road",
+        "unknown"
+      ],
+      "encoding": "categorical"
+    },
+    {
+      "name": "junction_detail",
+      "type": "enum",
+      "values": [
+        "not_at_junction",
+        "roundabout",
+        "t_junction",
+        "crossroads",
+        "private_drive",
+        "other"
+      ],
+      "encoding": "categorical"
+    },
+    {
+      "name": "speed_limit",
+      "type": "int",
+      "values": [
+        20,
+        30,
+        40,
+        50,
+        60,
+        70
+      ],
+      "encoding": "numeric"
+    }
+  ],
+  "excluded_leakage": [
+    "number_of_casualties",
+    "casualty_class",
+    "did_police_officer_attend_scene_of_collision",
+    "enhanced_severity",
+    "severity (the target)"
+  ],
+  "derived_at_runtime": [
+    "cell_id / lat / lng (display and hotspot lookup only - never model inputs)",
+    "area_id (grouping only)"
+  ]
+}

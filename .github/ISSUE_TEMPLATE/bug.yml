@@ -1,0 +1,51 @@
+name: Bug report
+
+description: Something behaves differently from the documented behaviour.
+title: "fix(<scope>): <short summary>"
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Actual behaviour, with the error text.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. cd backend
+        2. .venv\Scripts\activate
+        3. ...
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python, Flutter, browser/emulator.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Redact tokens, keys and personal data.
+
+  - type: textarea
+    id: fix-plan
+    attributes:
+      label: Proposed fix
+      description: Failing test first, then the fix.

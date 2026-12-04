@@ -1,0 +1,61 @@
+{% extends "admin/base.html" %}
+{% block title %}Settings · SafeRoute admin{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block crumb %}Settings{% endblock %}
+{% block page_subtitle %}Settings{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-8 col-xl-6">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-sliders me-1"></i> Runtime settings</div>
+      <div class="card-body">
+        <p class="text-muted small">Stored in the <span class="mono">settings</span> table and read by the API where relevant.</p>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="default_locale">Default locale</label>
+              <select id="default_locale" name="default_locale" class="form-select">
+                {% for item in ['ar', 'en'] %}<option value="{{ item }}" {{ 'selected' if values.default_locale == item }}>{{ item }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="demo_city">Demo city</label>
+              <input id="demo_city" name="demo_city" value="{{ values.demo_city or 'London' }}" class="form-control">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="ai_enabled">AI text</label>
+            <select id="ai_enabled" name="ai_enabled" class="form-select">
+              <option value="true" {{ 'selected' if values.ai_enabled }}>enabled (template fallback on failure)</option>
+              <option value="false" {{ 'selected' if not values.ai_enabled }}>disabled (template only)</option>
+            </select>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label" for="predict_rate_limit_per_hour">Predict / hour</label>
+              <input id="predict_rate_limit_per_hour" name="predict_rate_limit_per_hour" value="{{ values.predict_rate_limit_per_hour or 60 }}" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="ai_rate_limit_per_hour">AI / hour</label>
+              <input id="ai_rate_limit_per_hour" name="ai_rate_limit_per_hour" value="{{ values.ai_rate_limit_per_hour or 20 }}" class="form-control">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="ai_daily_token_budget">Daily token budget</label>
+            <input id="ai_daily_token_budget" name="ai_daily_token_budget" value="{{ values.ai_daily_token_budget or 200000 }}" class="form-control">
+          </div>
+
+          <p class="text-muted small mono mb-3">hotspots_last_built_at: {{ values.hotspots_last_built_at or '—' }}</p>
+
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i> Save settings</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

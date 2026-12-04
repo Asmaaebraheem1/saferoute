@@ -1,0 +1,155 @@
+{% extends "admin/base.html" %}
+{% import "admin/_ui.html" as ui with context %}
+{% block title %}Dashboard · SafeRoute admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block crumb %}Overview{% endblock %}
+{% block page_subtitle %}Overview{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="small-box brand">
+      <div class="inner">
+        <h3>{{ "{:,}".format(stats.collisions) }}</h3>
+        <p>Collisions · latest year {{ stats.latest_year or "—" }}</p>
+      </div>
+      <div class="icon"><i class="bi bi-car-front"></i></div>
+      <a href="{{ url_for('admin.collisions') }}" class="small-box-footer">Browse <i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="small-box warn">
+      <div class="inner">
+        <h3>{{ "%.1f"|format(stats.ksi_rate * 100) }}%</h3>
+        <p>KSI rate · serious + fatal</p>
+      </div>
+      <div class="icon"><i class="bi bi-heart-pulse"></i></div>
+      <span class="small-box-footer">of all collisions</span>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="small-box danger">
+      <div class="inner">
+        <h3>{{ stats.hotspots }}</h3>
+        <p>Hotspot cells · all years</p>
+      </div>
+      <div class="icon"><i class="bi bi-fire"></i></div>
+      <a href="{{ url_for('admin.hotspots') }}" class="small-box-footer">Inspect <i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="small-box ok">
+      <div class="inner">
+        <h3>{{ stats.predictions_24h }}</h3>
+        <p>Predictions · last 24 h</p>
+      </div>
+      <div class="icon"><i class="bi bi-graph-up"></i></div>
+      <a href="{{ url_for('admin.predictions') }}" class="small-box-footer">History <i class="bi bi-arrow-right-circle"></i></a>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-cpu me-1"></i> Severity model</div>
+      <div class="card-body">
+        {% if stats.active_model %}
+          <p class="mb-1">Active registry row <span class="mono">{{ stats.active_model.version }}</span></p>
+          <p class="text-muted small mb-3">threshold {{ stats.active_model.threshold }}</p>
+        {% else %}
+          <p class="text-muted">No registry row is active.</p>
+        {% endif %}
+        <ul class="list-unstyled small mb-3">
+          <li>artifact: <span class="mono">{{ model.artifact or "none" }}</span></li>
+          <li>version: <span class="mono">{{ model.version }}</span></li>
+          <li>state:
+            {% if model.loaded %}{{ ui.badge('loaded') }}{% else %}{{ ui.badge('fallback', 'warn') }}{% endif %}
+          </li>
+        </ul>
+        {% if model.error %}<div class="alert alert-danger py-2 small mb-3">{{ model.error }}</div>{% endif %}
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.model_registry') }}">
+          Open model insights <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-fire me-1"></i> Hotspot layer</div>
+      <div class="card-body">
+        <p class="mb-2">
+          {% if stats.geojson.exists %}
+            {{ ui.badge('GeoJSON ready') }} <span class="mono small">{{ stats.geojson.size_kb }} KB</span>
+          {% else %}
+            {{ ui.badge('missing', 'warn') }}
+          {% endif %}
+        </p>
+        <p class="text-muted small">Users {{ stats.users }} · Areas {{ stats.areas }}</p>
+        <form method="post" action="{{ url_for('admin.rebuild_hotspots') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-repeat me-1"></i> Rebuild hotspots</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-stars me-1"></i> AI text · last 24 h</div>
+      <div class="card-body">
+        <div class="d-flex align-items-baseline gap-2">
+          <span class="display-6 fw-bold">{{ stats.ai_calls_24h }}</span>
+          <span class="text-muted">calls</span>
+        </div>
+        <p class="text-muted small mb-3">{{ "{:,}".format(stats.ai_tokens_24h) }} tokens ·
+          model <span class="mono">openrouter/free</span></p>
+        <div class="progress mb-2" style="height:6px">
+          {% set used = (stats.ai_tokens_24h / 200000 * 100) if stats.ai_tokens_24h else 0 %}
+          <div class="progress-bar" role="progressbar" style="width: {{ [used, 100]|min }}%"></div>
+        </div>
+        <p class="text-muted small mb-0">Numbers always come from the local model; the LLM only writes text.</p>
+        <a class="btn btn-sm btn-outline-primary mt-3" href="{{ url_for('admin.settings') }}">
+          <i class="bi bi-sliders me-1"></i> Settings
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-bar-chart me-1"></i> Risk bands · last 24 h</div>
+      <div class="card-body">
+        {% set total_bands = stats.bands.safe + stats.bands.caution + stats.bands.danger %}
+        {% for band, tone in [('safe', 'success'), ('caution', 'warning'), ('danger', 'danger')] %}
+        {% set value = stats.bands[band] %}
+        <div class="d-flex justify-content-between small mb-1">
+          <span><span class="badge text-bg-{{ tone }}">{{ band }}</span></span>
+          <span class="mono">{{ value }}</span>
+        </div>
+        <div class="progress mb-3" style="height:8px">
+          <div class="progress-bar bg-{{ tone }}" style="width: {{ (value / total_bands * 100) if total_bands else 0 }}%"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-lightning-charge me-1"></i> Quick actions</div>
+      <div class="card-body d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.collisions') }}"><i class="bi bi-search me-1"></i> Filter collisions</a>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.hotspots') }}"><i class="bi bi-fire me-1"></i> Hotspot table</a>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.areas') }}"><i class="bi bi-geo-alt me-1"></i> Manage areas</a>
+        <a class="btn btn-outline-primary btn-sm" href="{{ url_for('admin.users') }}"><i class="bi bi-people me-1"></i> Users</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin.audit_log') }}"><i class="bi bi-journal-text me-1"></i> Audit log</a>
+        <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('admin.seed_page') }}"><i class="bi bi-database me-1"></i> Seed / reset</a>
+        <a class="btn btn-outline-secondary btn-sm" href="/api/" target="_blank" rel="noopener"><i class="bi bi-braces me-1"></i> API docs</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

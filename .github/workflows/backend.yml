@@ -1,0 +1,75 @@
+name: backend
+
+on:
+  push:
+    branches: [main, "dev/**"]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    branches: [main, "dev/**"]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          allow-prereleases: true
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Secret scan
+        run: python ../scripts/check_secrets.py ..
+
+      - name: Runtime deps stay pure Python
+        run: |
+          python - <<'EOF'
+          import importlib, sys
+          banned = ["numpy", "pandas", "sklearn", "lightgbm", "scipy"]
+          import app.modules.predict.engine as engine
+          loaded = [name for name in banned if name in sys.modules]
+          print("banned modules imported by the runtime:", loaded)
+          assert not loaded, "the backend must never import training libraries"
+          EOF
+
+      - name: Lint
+        run: ruff check app tests
+
+      - name: Format check
+        run: black --check app tests
+
+      - name: Tests + coverage
+        run: |
+          python -m pytest --cov=app --cov-report=term-missing \
+            --cov-report=xml --cov-fail-under=50
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage.xml
+          if-no-files-found: ignore
