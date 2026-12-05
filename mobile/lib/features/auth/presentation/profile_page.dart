@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/design_layout.dart';
 import 'bloc/auth_bloc.dart';
 
 /// My profile — port of `design/en/Profile.html`.
@@ -118,7 +119,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: IntrinsicHeight(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 54, 20, 28),
+                    padding: DesignLayout.pagePadding(context),
                     // The mockup leaves line-height at `normal`, which is 1.21
                     // for Inter and 1.5 for IBM Plex Sans Arabic. Anything else
                     // makes every caption a fraction taller and drifts the whole

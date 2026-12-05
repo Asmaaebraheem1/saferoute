@@ -4,6 +4,18 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **fix(mobile)**: the screens now fit every phone instead of only a 390 x 844 one.
+  `DesignFrame` scaled its canvas twice (it was laid out at the device width and then scaled
+  again), so on a 320 px phone every block came out at 0.37 of the design instead of 0.82; it now
+  fits both the width and the height (no more clipped bottoms on a 320 x 480 or in landscape),
+  caps at 480 px so a tablet does not stretch a phone layout, and clamps the OS text scale so a
+  large-font preference cannot overflow the fixed-height pills. `DesignLayout.topGap`/`bottomGap`
+  convert the notch and gesture bar from logical to design pixels, so the five pages that
+  hardcoded `fromLTRB(20, 54, 20, 28)` no longer draw under them. Two login bugs fell out of the
+  new tests: the guest button overflowed by 0.9 px at a 2x font scale, and the fields inherited
+  the theme's `filled: true`, painting a white box inside the card's own box.
+  New: `test\layout` (70 tests over eight device sizes, both languages, three text scales) and
+  [`docs/responsive-layout.md`](responsive-layout.md).
 - **feat(ml)**: the shipped model now pins recall at 90% (`--target-recall 0.90`, threshold 0.12)
   instead of 80%: it flags 90.8% of serious/fatal casualties on the untouched 2025 test year
   (24,267 of 26,715) and misses 2,448 instead of 5,008. Precision drops to 0.269 and accuracy to

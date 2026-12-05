@@ -347,7 +347,13 @@ class _AuthField extends StatelessWidget {
               cursorColor: Tokens.primary,
               decoration: InputDecoration(
                 isCollapsed: true,
+                // The card already draws the surface, the radius and the border; the theme's
+                // `filled: true` would paint a second white box inside it and the two rounded
+                // corners show up as a doubled edge, worst on a narrow screen.
+                filled: false,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 hintText: hint,
                 hintStyle: const TextStyle(
                   fontSize: 16,
@@ -423,12 +429,18 @@ class _GuestButton extends StatelessWidget {
               color: Tokens.body,
             ),
             const SizedBox(width: 10),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Tokens.ink,
+            // `Flexible` + ellipsis: at a large OS font scale the label is wider than the
+            // button, and a bare `Text` in a Row overflows by a pixel instead of fitting.
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Tokens.ink,
+                ),
               ),
             ),
           ],

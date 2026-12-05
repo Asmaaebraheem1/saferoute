@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/di/service_locator.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/design_layout.dart';
 import '../../../core/widgets/design_frame.dart';
 import 'bloc/map_bloc.dart';
 
@@ -111,7 +112,7 @@ class _FilterViewState extends State<_FilterView> {
           final busy = state.status == MapStatus.loading;
           return DesignFrame(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 54, 20, 28),
+              padding: DesignLayout.pagePadding(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

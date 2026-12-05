@@ -6,6 +6,7 @@ import '../../../core/di/service_locator.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/design_layout.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/design_frame.dart';
 import '../../alerts/domain/alert.dart';
@@ -85,7 +86,7 @@ class _AlertsPageState extends State<AlertsPage> {
       backgroundColor: Tokens.surfaceAlt,
       body: DesignFrame(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 54, 20, 28),
+          padding: DesignLayout.pagePadding(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

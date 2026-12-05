@@ -39,6 +39,7 @@ Database: SQLite only. ML: local scikit-learn artifact + hotspot GeoJSON. AI tex
 | [features/](features/) | One page per feature (14) |
 | [ml-training-data.md](ml-training-data.md) | Which DfT files train the model, column mapping, codebook traps |
 | [results.md](results.md) | Measured scores: recall, lift, calibration, bands, and the accuracy ceiling |
+| [responsive-layout.md](responsive-layout.md) | How every screen fits every phone: the frame model, insets, and the layout tests |
 | [testing/strategy.md](testing/strategy.md) | Test types, mocks, 50% coverage, ML tests |
 | [demo-script.md](demo-script.md) | Client demo, logins, fallbacks |
 | [workflow/process.md](workflow/process.md) | Branch/issue/PR flow |

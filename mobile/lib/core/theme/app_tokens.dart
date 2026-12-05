@@ -198,3 +198,15 @@ class Tokens {
 /// The design canvas every mockup is drawn on.
 const double kDesignWidth = 390;
 const double kDesignHeight = 844;
+
+/// Widest the canvas may render on a tablet, foldable or landscape window (logical pixels).
+///
+/// A 390 px phone layout stretched to a 1280 px tablet would have 56 px body text; capping the
+/// frame keeps it phone-shaped and centred instead.
+const double kDesignMaxFrameWidth = 480;
+
+/// Upper bound on the OS font-scale multiplier inside a [DesignFrame].
+///
+/// The canvas is already scaled to the device, so an unbounded text scale would scale type
+/// twice and overflow every fixed-height pill and button the mockups draw.
+const double kDesignMaxTextScale = 1.15;
