@@ -88,8 +88,11 @@ the same palette, and all 13 pages were smoke-tested.
   classic import and silence that single lint, so the app still builds on Flutter >= 3.22.
 - **Real-data artifact (2026.12.1).** `backend/models/severity_ksi.json` is now fitted on the DfT
   last-five-years bundle: 581,176 casualties from 2021-2025, fit 2021-23, Platt calibration 2024,
-  test 2025. Test recall 0.813 at threshold 0.16, precision 0.297, PR-AUC 0.398, Brier 0.166 -
+  test 2025. Test recall 0.908 at threshold 0.12, precision 0.269, PR-AUC 0.398, Brier 0.166 -
   the tree benchmarks reach PR-AUC 0.412, so the served linear scorecard is within 3.5% of them.
+  The threshold is pinned with --target-recall 0.90, so the product misses 9% of KSI instead of 19%
+  at the cost of flagging 74% of collisions; accuracy (0.396) is deliberately not the target here -
+  the best accuracy this feature set reaches is 0.769 and it would drop recall to 0.098.
   Hotspots are still the seeded demo layer.
 - Routing is a deterministic planner over the seeded graph, not a real road network; OpenRouteService
   is the documented swap.

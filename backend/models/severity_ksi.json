@@ -1,16 +1,16 @@
 {
   "schema": "saferoute.severity.v1",
-  "version": "2026.12.1",
+  "version": "2026.12.2",
   "algorithm": "logistic_regression",
   "target": "ksi",
-  "trained_at": "2026-12-04T18:59:23.216009+00:00",
+  "trained_at": "2026-12-05T15:12:32.997033+00:00",
   "intercept": 0.009897,
   "calibration": {
     "method": "platt",
     "a": 0.928815,
     "b": -1.259725
   },
-  "threshold": 0.16,
+  "threshold": 0.12,
   "years": {
     "fit": [
       2021,
@@ -353,18 +353,21 @@
   "metrics": {
     "n": 113563,
     "base_rate": 0.2352,
-    "threshold": 0.16,
-    "recall": 0.8125,
-    "precision": 0.2965,
-    "f1": 0.4345,
+    "threshold": 0.12,
+    "accuracy": 0.3964,
+    "balanced_accuracy": 0.5736,
+    "all_negative_accuracy": 0.7648,
+    "recall": 0.9084,
+    "precision": 0.2685,
+    "f1": 0.4145,
     "roc_auc": 0.679,
     "pr_auc": 0.3982,
     "brier": 0.1661,
     "confusion": {
-      "tn": 35350,
-      "fp": 51498,
-      "fn": 5008,
-      "tp": 21707
+      "tn": 20748,
+      "fp": 66100,
+      "fn": 2448,
+      "tp": 24267
     }
   },
   "demo": false,

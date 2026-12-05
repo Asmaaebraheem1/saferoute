@@ -98,6 +98,30 @@ pedestrians), and anything else measured because the crash happened. The first f
 | `data-guide-2025.xlsx` | code lists only — keep it open while reading the mapping above, never train on it |
 | `...-collision-2020.csv` and older | pre-2021 files use the retired junction/road-type codebooks |
 
+## Choosing the threshold
+
+`features.json` asks for a probability, but the app shows a risk band, so somebody has to pick the
+cut. Two options are defensible and they are not the same model:
+
+| goal | command | threshold | recall | precision | accuracy |
+|---|---|---|---|---|---|
+| balanced | `--target-recall 0.80` | 0.16 | 0.813 | 0.297 | 0.502 |
+| **miss no serious injury** | `--target-recall 0.90` | **0.12** | **0.908** | 0.269 | 0.396 |
+
+The shipped artifact uses **0.90**. Accuracy is not the metric here: 76.5% of casualties are slight,
+so "never serious" already scores 0.765, and the best accuracy this feature set reaches is 0.769 -
+at which point recall collapses to 0.098 and the app stops warning anyone. A safety product that
+misses a fifth of serious injuries is worse than one that over-warns, so recall is pinned and
+precision is reported honestly next to it (about 27%, i.e. three warnings in four are false alarms).
+
+Which split? `ml/evaluate_splits.py` compares them: 70/30 and 80/20 land within 0.0001 of each other
+on accuracy (0.7885 vs 0.7884) and within 0.0003 on PR-AUC, so the split is not what limits the
+score - the feature contract is. The pipeline keeps the **time-ordered** split
+(2021-23 / 2024 / 2025) because it is the only one that proves the model still works on a year it
+has never seen, which is what a deployed model actually faces.
+
+Related: #5, #6
+
 ## Licence and size rules
 
 Open Government Licence v3.0 — attribution to DfT is required in anything published, and the raw

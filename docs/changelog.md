@@ -4,6 +4,16 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **feat(ml)**: the shipped model now pins recall at 90% (`--target-recall 0.90`, threshold 0.12)
+  instead of 80%: it flags 90.8% of serious/fatal casualties on the untouched 2025 test year
+  (24,267 of 26,715) and misses 2,448 instead of 5,008. Precision drops to 0.269 and accuracy to
+  0.396 - documented on purpose, because 76.5% of casualties are slight, so "never serious" already
+  scores 0.765 and the best accuracy this feature set can reach (0.769) costs a recall of 0.098.
+- **feat(ml)**: `ml/evaluate_splits.py` compares 70/30 vs 80/20 and random vs time-ordered splits and
+  prints accuracy, balanced accuracy, precision, recall, F1, ROC-AUC and PR-AUC for each. Result:
+  70/30 and 80/20 land within 0.0001 of each other, so the split is not the bottleneck. The pipeline
+  keeps the time-ordered split because it is the only one that proves the model generalises to a
+  year it never saw.
 - **feat(ml)**: the served model is now trained on real UK data instead of the synthetic generator.
   Which DfT files and why: [`docs/ml-training-data.md`](ml-training-data.md) - collision CSV for the
   conditions, casualty CSV for the target and for `transport_mode` / `age_band`, vehicle CSV only as a

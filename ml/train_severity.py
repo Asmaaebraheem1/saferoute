@@ -54,10 +54,15 @@ DEFAULT_METADATA = REPO_ROOT / "backend" / "models" / "metadata.json"
 def _metrics(y_true: np.ndarray, probabilities: np.ndarray, threshold: float) -> dict:
     labels = (probabilities >= threshold).astype(int)
     tn, fp, fn, tp = confusion_matrix(y_true, labels, labels=[0, 1]).ravel()
+    balanced = 0.5 * (tp / (tp + fn) if tp + fn else 0.0) + 0.5 * (tn / (tn + fp) if tn + fp else 0.0)
     return {
         "n": int(len(y_true)),
         "base_rate": round(float(np.mean(y_true)), 4),
         "threshold": round(float(threshold), 4),
+        "accuracy": round(float((tp + tn) / len(y_true)), 4),
+        "balanced_accuracy": round(float(balanced), 4),
+        # what a model that always answers "not serious" would score - the bar to beat
+        "all_negative_accuracy": round(float(1 - np.mean(y_true)), 4),
         "recall": round(float(recall_score(y_true, labels, zero_division=0)), 4),
         "precision": round(float(precision_score(y_true, labels, zero_division=0)), 4),
         "f1": round(float(f1_score(y_true, labels, zero_division=0)), 4),
@@ -66,6 +71,26 @@ def _metrics(y_true: np.ndarray, probabilities: np.ndarray, threshold: float) ->
         "brier": round(float(brier_score_loss(y_true, probabilities)), 4),
         "confusion": {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)},
     }
+
+
+def _accuracy_curve(y_true: np.ndarray, probabilities: np.ndarray, steps: int = 99) -> dict:
+    """The best accuracy this model can reach, and what it costs in recall."""
+    best = {"threshold": 0.5, "accuracy": -1.0, "recall": 0.0, "precision": 0.0}
+    for threshold in np.arange(0.01, 1.0, 1.0 / steps):
+        labels = (probabilities >= threshold).astype(int)
+        accuracy = float((labels == y_true).mean())
+        if accuracy > best["accuracy"]:
+            tp = int(((labels == 1) & (y_true == 1)).sum())
+            fp = int(((labels == 1) & (y_true == 0)).sum())
+            fn = int(((labels == 0) & (y_true == 1)).sum())
+            denom_r, denom_p = tp + fn, tp + fp
+            best = {
+                "threshold": round(float(threshold), 3),
+                "accuracy": round(accuracy, 4),
+                "recall": round(tp / denom_r, 4) if denom_r else 0.0,
+                "precision": round(tp / denom_p, 4) if denom_p else 0.0,
+            }
+    return best
 
 
 def _best_threshold(
@@ -134,7 +159,8 @@ def _benchmarks(encoder: DesignEncoder, fit: pd.DataFrame, test: pd.DataFrame, s
     return results
 
 
-def train(frame: pd.DataFrame, test_year: int, seed: int, version: str | None, benchmarks: bool = True, demo: bool = False) -> tuple[dict, dict]:
+def train(frame: pd.DataFrame, test_year: int, seed: int, version: str | None, benchmarks: bool = True,
+          demo: bool = False, target_recall: float = 0.80) -> tuple[dict, dict]:
     spec = load_spec()
     fit, calib, test = split_years(frame, test_year)
     if fit.empty or calib.empty or test.empty:
@@ -151,7 +177,7 @@ def train(frame: pd.DataFrame, test_year: int, seed: int, version: str | None, b
 
     a, b = _fit_platt(model.decision_function(x_calib), y_calib)
     calibrated = 1 / (1 + np.exp(-(a * model.decision_function(x_calib) + b)))
-    threshold = _best_threshold(y_calib, calibrated)
+    threshold = _best_threshold(y_calib, calibrated, target_recall)
 
     test_probability = 1 / (1 + np.exp(-(a * model.decision_function(x_test) + b)))
     metrics = _metrics(y_test, test_probability, threshold)
@@ -192,7 +218,9 @@ def train(frame: pd.DataFrame, test_year: int, seed: int, version: str | None, b
         "years": artifact["years"],
         "all_years": years,
         "ksi_rate": round(float(frame[TARGET].mean()), 4),
-        "metrics": {"test": metrics, "calibration": calibration_metrics},
+        "metrics": {"test": metrics, "calibration": calibration_metrics,
+                    "accuracy_ceiling": _accuracy_curve(y_test, test_probability),
+                    "target_recall": target_recall},
         "comparison": _benchmarks(encoder, fit, test, seed) if benchmarks else {"skipped": "disabled"},
         "features": {
             "inputs": [item["name"] for item in spec["inputs"]],
@@ -221,6 +249,8 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     parser.add_argument("--metadata", type=Path, default=DEFAULT_METADATA)
     parser.add_argument("--skip-benchmarks", action="store_true")
+    parser.add_argument("--target-recall", type=float, default=0.80,
+                        help="pin recall at this level when picking the threshold (default 0.80)")
     args = parser.parse_args()
 
     if not args.collisions and not args.demo:
@@ -241,7 +271,7 @@ def main() -> None:
     test_year = args.test_year or int(frame["year"].max())
     artifact, metadata = train(
         frame, test_year, args.seed, args.version,
-        benchmarks=not args.skip_benchmarks, demo=bool(args.demo),
+        benchmarks=not args.skip_benchmarks, demo=bool(args.demo), target_recall=args.target_recall,
     )
     metadata["dataset"] = {"source": source, "sha256": digest, "seconds": round(time.time() - started, 2)}
 
@@ -250,11 +280,16 @@ def main() -> None:
     args.metadata.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
     metrics = artifact["metrics"]
+    ceiling = metadata["metrics"]["accuracy_ceiling"]
     print(f"artifact : {args.out}")
     print(f"metadata : {args.metadata}")
     print(f"version  : {artifact['version']}   terms: {len(artifact['terms'])}   threshold: {artifact['threshold']}")
     print(f"test     : recall {metrics['recall']:.3f}  precision {metrics['precision']:.3f} "
-          f"pr_auc {metrics['pr_auc']}  brier {metrics['brier']}  n {metrics['n']}")
+          f"accuracy {metrics['accuracy']:.3f}  pr_auc {metrics['pr_auc']}  brier {metrics['brier']}  n {metrics['n']}")
+    print(f"baseline : always-not-serious accuracy {metrics['all_negative_accuracy']:.3f} "
+          f"(KSI rate {metrics['base_rate']:.3f})")
+    print(f"ceiling  : best accuracy {ceiling['accuracy']:.3f} at threshold {ceiling['threshold']} "
+          f"- but recall drops to {ceiling['recall']:.3f}")
     print("next     : python -m flask --app run.py model-reload")
 
 

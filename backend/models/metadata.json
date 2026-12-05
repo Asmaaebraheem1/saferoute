@@ -1,8 +1,8 @@
 {
   "schema": "saferoute.metadata.v1",
   "demo": false,
-  "version": "2026.12.1",
-  "trained_at": "2026-12-04T18:59:23.216009+00:00",
+  "version": "2026.12.2",
+  "trained_at": "2026-12-05T15:12:32.997033+00:00",
   "rows": {
     "total": 581176,
     "fit": 353424,
@@ -34,37 +34,50 @@
     "test": {
       "n": 113563,
       "base_rate": 0.2352,
-      "threshold": 0.16,
-      "recall": 0.8125,
-      "precision": 0.2965,
-      "f1": 0.4345,
+      "threshold": 0.12,
+      "accuracy": 0.3964,
+      "balanced_accuracy": 0.5736,
+      "all_negative_accuracy": 0.7648,
+      "recall": 0.9084,
+      "precision": 0.2685,
+      "f1": 0.4145,
       "roc_auc": 0.679,
       "pr_auc": 0.3982,
       "brier": 0.1661,
       "confusion": {
-        "tn": 35350,
-        "fp": 51498,
-        "fn": 5008,
-        "tp": 21707
+        "tn": 20748,
+        "fp": 66100,
+        "fn": 2448,
+        "tp": 24267
       }
     },
     "calibration": {
       "n": 114189,
       "base_rate": 0.2203,
-      "threshold": 0.16,
-      "recall": 0.8108,
-      "precision": 0.2817,
-      "f1": 0.4181,
+      "threshold": 0.12,
+      "accuracy": 0.3946,
+      "balanced_accuracy": 0.5801,
+      "all_negative_accuracy": 0.7797,
+      "recall": 0.9117,
+      "precision": 0.2552,
+      "f1": 0.3988,
       "roc_auc": 0.6821,
       "pr_auc": 0.3823,
       "brier": 0.1585,
       "confusion": {
-        "tn": 37028,
-        "fp": 52008,
-        "fn": 4760,
-        "tp": 20393
+        "tn": 22123,
+        "fp": 66913,
+        "fn": 2221,
+        "tp": 22932
       }
-    }
+    },
+    "accuracy_ceiling": {
+      "threshold": 0.465,
+      "accuracy": 0.7694,
+      "recall": 0.0984,
+      "precision": 0.5558
+    },
+    "target_recall": 0.9
   },
   "comparison": {
     "random_forest": {
@@ -108,6 +121,6 @@
   "dataset": {
     "source": "dft-road-casualty-statistics-collision-last-5-years.csv + dft-road-casualty-statistics-casualty-last-5-years.csv",
     "sha256": "6c6761e292b897ee6b399513a2b0eb82675d88a0c96e3213de8a82ba0eeec420",
-    "seconds": 53.56
+    "seconds": 58.82
   }
 }
