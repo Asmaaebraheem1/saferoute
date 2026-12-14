@@ -45,6 +45,10 @@ Database: SQLite only. ML: local scikit-learn artifact + hotspot GeoJSON. AI tex
 | [workflow/process.md](workflow/process.md) | Branch/issue/PR flow |
 | [decisions/README.md](decisions/README.md) | ADR index (ML artifact, OpenRouter, hotspot index) |
 | [glossary.md](glossary.md) | Domain terms |
+| [app-overview-ar.md](app-overview-ar.md) | نظرة شاملة بالعربية: المكوّنات، المدخلات، المخرجات، التدريب، مواصفات البيانات، النتائج |
+| [model-strengths-ar.md](model-strengths-ar.md) | مميزات نموذج تحليل الخطورة بالعربية، مدعومة بالأرقام |
+| [model-inputs-ar.md](model-inputs-ar.md) | خصائص النموذج وما يصل إليه فعلًا عند فحص رحلة (مرجع داخلي) |
+| [build_pdf.py](build_pdf.py) | يحوّل ملفات العربية إلى PDF باستخدام Chrome |
 
 ## Facts that must never drift
 
