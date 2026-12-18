@@ -49,6 +49,7 @@ Database: SQLite only. ML: local scikit-learn artifact + hotspot GeoJSON. AI tex
 | [model-strengths-ar.md](model-strengths-ar.md) | مميزات نموذج تحليل الخطورة بالعربية، مدعومة بالأرقام |
 | [model-inputs-ar.md](model-inputs-ar.md) | خصائص النموذج وما يصل إليه فعلًا عند فحص رحلة (مرجع داخلي) |
 | [build_pdf.py](build_pdf.py) | يحوّل ملفات العربية إلى PDF باستخدام Chrome |
+| [project-full-ar.md](project-full-ar.md) | شرح المشروع كامل بالعربية: التطبيق والخادم والبيانات والنموذج والاختبارات والتسليمات |
 
 ## Facts that must never drift
 

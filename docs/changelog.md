@@ -4,6 +4,13 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **docs**: added `docs/project-full-ar.md` and `deliverables/docs-pdf/project-full-ar.pdf`, a
+  single Arabic explanation of the whole project - the Flutter app (26 screens, responsive
+  frame, 219 tests), the Flask backend (72 modules, 34 routes, 18 tables, the /admin panel),
+  the DfT STATS19 data (581,176 casualties, 2021-2025), the severity model (46 terms, recall
+  0.9084, calibration ECE 0.0103, the 77.8% accuracy ceiling, weather weights and the live
+  forecast), the test results and the shipped deliverables. `docs/build_pdf.py` now builds
+  three PDFs instead of two.
 - **feat(predict)**: the journey check now scores the real sky, not an assumed one. The model
   has always had `weather_conditions`, `road_surface_conditions` and `light_conditions`, but
   the client never sent them, so every request arrived as `fine` / `dry` / `daylight` - a 22:00

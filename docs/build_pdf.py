@@ -35,6 +35,7 @@ CHROME_CANDIDATES = [
 DOCS = [
     ("app-overview-ar.md", "SafeRoute - نظرة شاملة على التطبيق"),
     ("model-strengths-ar.md", "SafeRoute - مميزات نموذج تحليل الخطورة"),
+    ("project-full-ar.md", "SafeRoute - شرح المشروع كامل"),
 ]
 
 CSS = """
