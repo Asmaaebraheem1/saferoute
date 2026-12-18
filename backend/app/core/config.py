@@ -78,6 +78,12 @@ class BaseConfig:
     MODEL_LOAD_ON_BOOT = env_bool("MODEL_LOAD_ON_BOOT", True)
     HOTSPOTS_FILE = os.environ.get("HOTSPOTS_FILE", "data/hotspots.geojson")
 
+    # Live weather for `weather_conditions` / `road_surface_conditions` /
+    # `light_conditions` when the client does not send them. Open-Meteo needs no API key.
+    WEATHER_LOOKUP_ENABLED = env_bool("WEATHER_LOOKUP_ENABLED", True)
+    WEATHER_TIMEOUT_SECONDS = env_int("WEATHER_TIMEOUT_SECONDS", 3)
+    WEATHER_CACHE_SECONDS = env_int("WEATHER_CACHE_SECONDS", 900)
+
     UPLOAD_FOLDER = os.environ.get("UPLOAD_FOLDER", "app/static/uploads")
     MAX_CONTENT_LENGTH = env_int("MAX_CONTENT_LENGTH", 30 * 1024 * 1024)
 
@@ -101,6 +107,8 @@ class TestingConfig(BaseConfig):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     OPENROUTER_API_KEY = ""
     AI_ENABLED = False
+    # Never reach for the network in tests; the lookup is covered with a stub instead.
+    WEATHER_LOOKUP_ENABLED = False
     PREDICT_RATE_LIMIT_PER_HOUR = 10_000
     LOGIN_RATE_LIMIT_PER_MINUTE = 10_000
     AI_RATE_LIMIT_PER_HOUR = 10_000

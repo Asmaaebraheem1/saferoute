@@ -18,9 +18,10 @@ class PredictRequested extends PredictEvent {
     this.month = 1,
     this.transportMode = 'car',
     this.ageBand = '25-34',
-    this.lightConditions = 'daylight',
-    this.weatherConditions = 'fine',
-    this.roadSurfaceConditions = 'dry',
+    // Null means "not known": the server reads the forecast for these three instead.
+    this.lightConditions,
+    this.weatherConditions,
+    this.roadSurfaceConditions,
     this.speedLimit,
   });
 
@@ -33,9 +34,9 @@ class PredictRequested extends PredictEvent {
   final int month;
   final String transportMode;
   final String ageBand;
-  final String lightConditions;
-  final String weatherConditions;
-  final String roadSurfaceConditions;
+  final String? lightConditions;
+  final String? weatherConditions;
+  final String? roadSurfaceConditions;
   final int? speedLimit;
 
   @override

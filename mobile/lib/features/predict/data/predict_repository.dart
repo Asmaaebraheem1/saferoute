@@ -19,12 +19,12 @@ class PredictRepository {
     int month = 1,
     String transportMode = 'car',
     String ageBand = '25-34',
-    String lightConditions = 'daylight',
-    String weatherConditions = 'fine',
-    String roadSurfaceConditions = 'dry',
+    String? lightConditions,
+    String? weatherConditions,
+    String? roadSurfaceConditions,
     int? speedLimit,
     String roadType = 'single_carriageway',
-    String junctionDetail = 'not_at_junction',
+    String? junctionDetail,
   }) async {
     final data = await api.post(
       '/predict',
@@ -38,12 +38,15 @@ class PredictRepository {
         'month': month,
         'transport_mode': transportMode,
         'age_band': ageBand,
-        'light_conditions': lightConditions,
-        'weather_conditions': weatherConditions,
-        'road_surface_conditions': roadSurfaceConditions,
+        // Left out unless the caller actually knows them: the server fills an empty
+        // condition from the live forecast, and it cannot tell "unknown" from "fine".
+        if (lightConditions != null) 'light_conditions': lightConditions,
+        if (weatherConditions != null) 'weather_conditions': weatherConditions,
+        if (roadSurfaceConditions != null)
+          'road_surface_conditions': roadSurfaceConditions,
         if (speedLimit != null) 'speed_limit': speedLimit,
         'road_type': roadType,
-        'junction_detail': junctionDetail,
+        if (junctionDetail != null) 'junction_detail': junctionDetail,
       },
     );
     return Prediction.fromJson((data as Map).cast<String, dynamic>());

@@ -111,7 +111,57 @@ def _explanation(result: dict, locale: str) -> str:
     )
 
 
-def predict(payload: dict, user_id: int | None, locale: str = "en", persist: bool = True) -> dict:
+CONDITION_FIELDS = (
+    ("weather_conditions", "fine"),
+    ("road_surface_conditions", "dry"),
+    ("light_conditions", "daylight"),
+)
+
+
+def _fill_conditions(
+    payload: dict, lat: float, lng: float, date: str | None = None
+) -> tuple[dict[str, str], str]:
+    """Complete the three condition features the client did not send.
+
+    The client knows where and when, not what the sky is doing. When a feature arrives
+    empty we read the forecast for those coordinates and that hour; when the forecast is
+    unavailable the documented default stands. Returns the filled values and where they
+    came from, so the response can say which.
+    """
+    from flask import current_app
+
+    from app.modules.predict import weather
+
+    missing = {name for name, _ in CONDITION_FIELDS if payload.get(name) is None}
+    if not missing:
+        return {}, "request"
+
+    live: dict[str, str] | None = None
+    if current_app.config.get("WEATHER_LOOKUP_ENABLED", True):
+        live = weather.lookup(
+            lat,
+            lng,
+            payload.get("hour"),
+            date,
+            ttl=int(current_app.config.get("WEATHER_CACHE_SECONDS", weather.DEFAULT_TTL)),
+            timeout=float(current_app.config.get("WEATHER_TIMEOUT_SECONDS", 3)),
+        )
+
+    filled: dict[str, str] = {}
+    for name, fallback in CONDITION_FIELDS:
+        if name in missing:
+            filled[name] = (live or {}).get(name) or fallback
+
+    return filled, "forecast" if live else "default"
+
+
+def predict(
+    payload: dict,
+    user_id: int | None,
+    locale: str = "en",
+    persist: bool = True,
+    date: str | None = None,
+) -> dict:
     from flask import current_app
 
     lat, lng, area_id, cell_id = resolve_location(
@@ -125,6 +175,9 @@ def predict(payload: dict, user_id: int | None, locale: str = "en", persist: boo
         for key, value in payload.items()
         if key not in {"cell_id", "lat", "lng", "area_id"}
     }
+
+    filled, conditions_source = _fill_conditions(scoring_input, lat, lng, date)
+    scoring_input.update(filled)
 
     if MODEL.is_loaded:
         result = MODEL.score(scoring_input)
@@ -142,6 +195,10 @@ def predict(payload: dict, user_id: int | None, locale: str = "en", persist: boo
     result["lat"] = round(lat, 6)
     result["lng"] = round(lng, 6)
     result["area_id"] = area_id
+    result["conditions_source"] = conditions_source
+    result["conditions"] = {
+        name: scoring_input.get(name) for name, _ in CONDITION_FIELDS
+    }
     result["explanation"] = {"en": _explanation(result, "en"), "ar": _explanation(result, "ar")}
     result["explanation_locale"] = locale
     result["explanation_source"] = "template"
@@ -190,7 +247,9 @@ def best_time(lat: float, lng: float, date: str | None, transport_mode: str, loc
             "month": chosen.month,
             "transport_mode": transport_mode,
         }
-        result = predict(payload, user_id=None, locale=locale, persist=False)
+        result = predict(
+            payload, user_id=None, locale=locale, persist=False, date=chosen.isoformat()
+        )
         hours.append(
             {
                 "hour": hour,

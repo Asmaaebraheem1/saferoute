@@ -4,6 +4,22 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **feat(predict)**: the journey check now scores the real sky, not an assumed one. The model
+  has always had `weather_conditions`, `road_surface_conditions` and `light_conditions`, but
+  the client never sent them, so every request arrived as `fine` / `dry` / `daylight` - a 22:00
+  trip told the model it was daylight. The server now reads the forecast for the route's
+  coordinates and hour from Open-Meteo (no API key) and fills whichever of the three the
+  client left empty; an explicit value from the client still wins, so the API is unchanged for
+  callers that send one. The response carries `conditions_source` (`forecast` / `request` /
+  `default`) so the provenance of each value is visible, the forecast is cached per cell and
+  day for 15 minutes, and any failure falls back to the old defaults rather than failing the
+  request. WMO codes map onto the training enums; strong wind (>= 40 km/h on a clear sky)
+  becomes `wind`, and night becomes `dark_unknown` since the forecast knows the sun but not
+  street lighting. Settings: `WEATHER_LOOKUP_ENABLED`, `WEATHER_TIMEOUT_SECONDS`,
+  `WEATHER_CACHE_SECONDS`.
+  Measured on 581,176 casualties: rain 21.17% KSI against 21.90% for fine - rain raises the
+  number of crashes, not their severity, and its weight is only -0.038 against -0.953 for a
+  car. Wind (25.59%) and fog (24.53%) are the conditions that actually move the score.
 - **fix(mobile)**: the screens now fit every phone instead of only a 390 x 844 one.
   `DesignFrame` scaled its canvas twice (it was laid out at the device width and then scaled
   again), so on a 320 px phone every block came out at 0.37 of the design instead of 0.82; it now

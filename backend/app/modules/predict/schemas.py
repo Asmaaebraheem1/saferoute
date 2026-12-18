@@ -33,9 +33,11 @@ class PredictBody(BaseModel):
     month: int = Field(default=1, ge=1, le=12)
     transport_mode: TransportMode = "car"
     age_band: AgeBand = "25-34"
-    light_conditions: LightConditions = "daylight"
-    weather_conditions: WeatherConditions = "fine"
-    road_surface_conditions: SurfaceConditions = "dry"
+    # These three are looked up from the live forecast when the client leaves them empty.
+    # Sending an explicit value still wins, so the API is backwards compatible.
+    light_conditions: LightConditions | None = None
+    weather_conditions: WeatherConditions | None = None
+    road_surface_conditions: SurfaceConditions | None = None
     speed_limit: int | None = Field(default=None, ge=5, le=90)
     road_type: RoadType = "single_carriageway"
     junction_detail: JunctionDetail = "not_at_junction"
