@@ -10,6 +10,7 @@ ml/
   features.py           design matrix + export of the linear "terms" the backend reads
   train_severity.py     fit -> calibrate -> tune threshold -> export artifact + metadata
   build_hotspots.py     wrapper around the backend hotspot aggregation
+  notebooks/01_severity_model.ipynb   the whole pipeline walked through, with executed outputs
   requirements-ml.txt   pandas, numpy, scikit-learn, optional lightgbm
 ```
 
@@ -67,3 +68,12 @@ cd ..\backend
 The exact DfT files, the column-to-feature mapping and the codebook traps (the 2024
 `junction_detail` re-code, the "high winds" weather codes, `-1` = missing) are in
 [`docs/ml-training-data.md`](../docs/ml-training-data.md).
+
+## Notebook
+
+[`notebooks/01_severity_model.ipynb`](notebooks/01_severity_model.ipynb) walks the same
+pipeline end to end with executed outputs: load the frame, print the feature contract, split by
+year, build the design matrix, fit, calibrate, pick the recall-first threshold, measure the 2025
+test, and compare against the shipped artifact (all metrics match to four decimals). It then
+shows the accuracy ceiling (90% is not reachable), the calibration bands, what weather is worth,
+and the live-forecast mapping. Run it from the repository root.
