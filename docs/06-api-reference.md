@@ -266,7 +266,7 @@ OpenRouteService can replace it later.
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/saved-places` | JWT | list |
-| POST | `/saved-places` | JWT | create `{label, area_id?, lat, lng}` → `201` |
+| POST | `/saved-places` | JWT | create `{label, area_id?, lat, lng}` (nearest area resolved when `area_id` is omitted) → `201` |
 | DELETE | `/saved-places/{id}` | JWT (owner) | `204` |
 | GET | `/alerts?unread=true&page=` | JWT | list |
 | PATCH | `/alerts/{id}/read` | JWT (owner) | mark read → `204` |
@@ -276,8 +276,15 @@ OpenRouteService can replace it later.
 | POST | `/sos` | JWT optional | record a SOS event + return dial numbers |
 
 `POST /sos` → `data`: `{ "recorded": true, "alert_id": 31, "dial": ["999", "112"],
-"message_en": "...", "message_ar": "..." }`. v1 does not call emergency services; the app opens the
+"message_en": "...", "message_ar": "..." }`. The optional body `{ "lat": 51.5, "lng": -0.1 }`
+records the device location with the alert; the Flutter SOS screen sends it once GPS is
+available. v1 does not call emergency services; the app opens the
 dialer and the share sheet.
+
+`POST /saved-places` accepts `area_id` optionally: if it is omitted (or a legacy row has none)
+the server picks the nearest active area from `lat`/`lng` and returns it as `area_id`. Passing
+an unknown `area_id` returns `422`. `GET /saved-places` resolves `area_id` for legacy rows at
+read time as well.
 
 ## Conventions
 

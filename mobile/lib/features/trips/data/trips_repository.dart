@@ -66,14 +66,22 @@ class TripsRepository {
     return Trip.fromJson((data as Map).cast<String, dynamic>());
   }
 
-  Future<List<Trip>> list({String? status, int page = 1}) async {
-    final data = await api.get(
-      '/trips',
-      query: {'status': status, 'page': page},
-    );
-    return ((data as List?) ?? const [])
-        .map((item) => Trip.fromJson((item as Map).cast<String, dynamic>()))
-        .toList();
+  Future<List<Trip>> list({String? status, int perPage = 50}) async {
+    final trips = <Trip>[];
+    var page = 1;
+    while (true) {
+      final data = await api.get(
+        '/trips',
+        query: {'status': status, 'page': page, 'per_page': perPage},
+      );
+      final items = ((data as List?) ?? const [])
+          .map((item) => Trip.fromJson((item as Map).cast<String, dynamic>()))
+          .toList();
+      trips.addAll(items);
+      if (items.length < perPage || page >= 200) break;
+      page++;
+    }
+    return trips;
   }
 
   Future<Trip> updateStatus(int id, String status) async {

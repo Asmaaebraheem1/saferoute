@@ -45,8 +45,15 @@ period.
 | API | `backend/tests/api/test_reports.py` | weekly auth, area public |
 | Widget | `mobile/test/features/reports/weekly_page_test.dart` | ready/empty |
 
+## Weekly report data loading
+
+`WeeklyReportPage` loads `/reports/weekly` for the selected week and also reads the user's
+trips via `TripsRepository.list()`. The repository walks all pages (`per_page=50`) until a
+short page, so the trip counts and safe/caution/danger breakdown are no longer capped at the
+API's default 20 rows.
+
 ## Status
 
-⬜ not started — issue #9, #12
+Working: weekly report (all trip pages), best time, area report.
 
-Related: #9, #12
+Related: #9, #12, #8

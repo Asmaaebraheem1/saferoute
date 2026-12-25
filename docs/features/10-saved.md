@@ -10,6 +10,14 @@ Drivers keep the places they care about and review past trips.
 |---|---|
 | `SavedPage` | two tabs (places, trips), swipe/long-press delete, empty states |
 
+- Adding a place opens a dialog: name + area dropdown + "Use my location". The area option
+  sends the area `lat`/`lng` and `area_id`; the GPS option sends the device position (the
+  server resolves the nearest area). Coordinates are never hardcoded.
+- The trips tab loads every page (`TripsRepository.list()` loops `per_page=50` pages) so
+  trips past the first 20 are shown.
+- Place subtitles show the resolved area name; when no area matches, the coordinates are
+  wrapped in a Unicode LTR isolate so signs and the comma stay readable in RTL.
+
 Rules: validation errors appear under the field, never as a toast; empty/loading/error states are
 explicit; every string is an ARB key.
 
@@ -45,6 +53,10 @@ explicit; every string is an ARB key.
 
 ## Status
 
-⬜ not started — issue #11
+Working: places CRUD (nearest area resolved server-side) and trips history with full
+pagination. Emergency contacts stay local to the SOS screen (`Preferences` `sos.contacts`),
+not a backend table.
 
-Related: #11
+
+
+Related: #11, #8

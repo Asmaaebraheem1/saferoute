@@ -11,6 +11,15 @@ where they are.
 |---|---|
 | `EmergencyPage` | big SOS button, coordinates + nearest area, contact chips, call 999 / call 112, share location |
 
+- Contacts: two localized defaults (Mum/Family, Ahmed/Brother) plus user-added contacts.
+  "Add a contact" opens a dialog (name + phone) instead of navigating to the profile; the
+  list is stored as JSON in `Preferences` under `sos.contacts` and survives restarts.
+- Location: `LocationService` (`geolocator`) asks for
+  `ACCESS_FINE_LOCATION`/`ACCESS_COARSE_LOCATION`, reads one high-accuracy fix and maps it to
+  the nearest `/areas` name. The card shows `area - lat, lng` (LTR-isolated) or the existing
+  "Location not available yet" copy when the permission is denied, GPS is off, or the
+  request times out; `POST /sos` carries `lat`/`lng`.
+
 Rules: validation errors appear under the field, never as a toast; empty/loading/error states are
 explicit; every string is an ARB key.
 
@@ -46,6 +55,8 @@ No call is placed automatically. The endpoint writes a `system` alert so the eve
 
 ## Status
 
-⬜ not started — issue #11
+Working: SOS dial flow with real device location, editable persisted contacts.
 
-Related: #11
+
+
+Related: #11, #8

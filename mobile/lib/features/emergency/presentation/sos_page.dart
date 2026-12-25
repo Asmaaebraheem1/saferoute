@@ -6,8 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/location/location_service.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/design_layout.dart';
+import '../domain/emergency_contact.dart';
 
 /// Port of `design/en/SOS.html` — the SOS ring, the location card, the contacts
 /// card with its switches and the "calling" banner.
@@ -19,20 +21,67 @@ class SosPage extends StatefulWidget {
 }
 
 class _SosPageState extends State<SosPage> {
-  /// Emergency contacts the banner counts. A page-local placeholder until the
-  /// profile exposes real contacts; the switches are local state.
-  static const _contacts = [
-    (name: 'sos.contact.mum', initial: 'M', relation: 'sos.contact.family'),
-    (name: 'sos.contact.ahmed', initial: 'A', relation: 'sos.contact.brother'),
-  ];
+  List<EmergencyContact> _contacts = List.of(defaultSosContacts);
+  List<bool> _enabled = List.filled(defaultSosContacts.length, true);
 
   bool _calling = false;
   List<String> _dial = const ['999', '112'];
-  late final List<bool> _enabled = [true, true];
+  DeviceLocation? _position;
+  String? _nearAreaName;
 
   int get _enabledCount => _enabled.where((value) => value).length;
 
   String get _primaryDial => _dial.isEmpty ? '999' : _dial.first;
+
+  @override
+  void initState() {
+    super.initState();
+    final stored = EmergencyContact.decodeEach(
+      ServiceLocator.instance.preferences.sosContacts,
+    );
+    if (stored.isNotEmpty) {
+      _contacts = stored;
+      _enabled = List.filled(stored.length, true);
+    }
+    _loadLocation();
+  }
+
+  /// Reads the device GPS once; keeps the "not available" copy on failure.
+  Future<void> _loadLocation() async {
+    final location = await ServiceLocator.instance.locationService.current();
+    if (!mounted || location == null) return;
+    String? areaName;
+    try {
+      final areas = await ServiceLocator.instance.hotspotsRepository.areas();
+      if (areas.isNotEmpty) {
+        final nearest = areas.reduce((a, b) {
+          final da = (a.lat - location.lat) * (a.lat - location.lat) +
+              (a.lng - location.lng) * (a.lng - location.lng);
+          final db = (b.lat - location.lat) * (b.lat - location.lat) +
+              (b.lng - location.lng) * (b.lng - location.lng);
+          return da <= db ? a : b;
+        });
+        areaName = nearest.name;
+      }
+    } catch (_) {
+      // Area label is optional; the coordinates are still real.
+    }
+    if (!mounted) return;
+    setState(() {
+      _position = location;
+      _nearAreaName = areaName;
+    });
+  }
+
+  String _locationText(AppLocalizations l) {
+    final pos = _position;
+    if (pos == null) return l.t('sos.location.unknown');
+    // Isolate the Latin digits so RTL does not reorder the comma/signs.
+    final coords =
+        '\u2066${pos.lat.toStringAsFixed(4)}, ${pos.lng.toStringAsFixed(4)}\u2069';
+    final name = _nearAreaName;
+    return name == null || name.isEmpty ? coords : '$name · $coords';
+  }
 
   /// Records the press (so the event is auditable) and opens the dialer.
   Future<void> _toggleCall() async {
@@ -42,13 +91,32 @@ class _SosPageState extends State<SosPage> {
     }
     setState(() => _calling = true);
     try {
-      final dial = await ServiceLocator.instance.alertsRepository.sos();
+      final dial = await ServiceLocator.instance.alertsRepository.sos(
+        lat: _position?.lat,
+        lng: _position?.lng,
+      );
       if (!mounted) return;
       setState(() => _dial = dial);
     } catch (_) {
       // The dialer still opens with the local default when the API is down.
     }
     await _openDialer(_primaryDial);
+  }
+
+  Future<void> _addContact() async {
+    final contact = await showDialog<EmergencyContact>(
+      context: context,
+      builder: (_) => const _AddContactDialog(),
+    );
+    if (contact == null || !mounted) return;
+    final updated = [..._contacts, contact];
+    setState(() {
+      _contacts = updated;
+      _enabled = [..._enabled, true];
+    });
+    await ServiceLocator.instance.preferences.saveSosContacts(
+      EmergencyContact.encodeEach(updated),
+    );
   }
 
   Future<void> _openDialer(String number) async {
@@ -62,6 +130,12 @@ class _SosPageState extends State<SosPage> {
 
   void _toggleContact(int index) {
     setState(() => _enabled[index] = !_enabled[index]);
+  }
+
+  String _initial(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return '?';
+    return String.fromCharCode(trimmed.runes.first).toUpperCase();
   }
 
   @override
@@ -200,7 +274,7 @@ class _SosPageState extends State<SosPage> {
                                   ),
                                   const SizedBox(height: Tokens.s1),
                                   Text(
-                                    l.t('sos.location.unknown'),
+                                    _locationText(l),
                                     style: const TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
@@ -243,16 +317,18 @@ class _SosPageState extends State<SosPage> {
                           children: [
                             for (var i = 0; i < _contacts.length; i++)
                               _ContactRow(
-                                initial: _contacts[i].initial,
-                                name: l.t(_contacts[i].name),
-                                relation: l.t(_contacts[i].relation),
+                                initial: _initial(
+                                  _contacts[i].displayName(l),
+                                ),
+                                name: _contacts[i].displayName(l),
+                                relation: _contacts[i].subtitle(l),
                                 accent: i.isOdd,
                                 enabled: _enabled[i],
                                 showDivider: true,
                                 onTap: () => _toggleContact(i),
                               ),
                             GestureDetector(
-                              onTap: () => context.push('/profile'),
+                              onTap: _addContact,
                               child: Container(
                                 constraints: const BoxConstraints(
                                   minHeight: 54,
@@ -519,6 +595,80 @@ class _SoftDiscGlow extends StatelessWidget {
           gradient: RadialGradient(colors: colors, stops: stops),
         ),
       ),
+    );
+  }
+}
+
+class _AddContactDialog extends StatefulWidget {
+  const _AddContactDialog();
+
+  @override
+  State<_AddContactDialog> createState() => _AddContactDialogState();
+}
+
+class _AddContactDialogState extends State<_AddContactDialog> {
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final name = _name.text.trim();
+    final phone = _phone.text.trim();
+    if (name.isEmpty || phone.isEmpty) {
+      setState(() => _invalid = true);
+      return;
+    }
+    Navigator.pop(context, EmergencyContact(name: name, phone: phone));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.t('sos.contact.add')),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _name,
+            autofocus: true,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(labelText: l.t('sos.contact.name')),
+          ),
+          const SizedBox(height: Tokens.s4),
+          TextField(
+            controller: _phone,
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _save(),
+            decoration: InputDecoration(labelText: l.t('sos.contact.phone')),
+          ),
+          if (_invalid) ...[
+            const SizedBox(height: Tokens.s3),
+            Text(
+              l.t('sos.contact.error'),
+              style: const TextStyle(fontSize: 12, color: Tokens.dangerInk),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.t('common.cancel')),
+        ),
+        FilledButton(
+          onPressed: _save,
+          child: Text(l.t('common.save')),
+        ),
+      ],
     );
   }
 }

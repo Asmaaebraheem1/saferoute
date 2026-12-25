@@ -1,3 +1,4 @@
+import '../location/location_service.dart';
 import '../network/api_client.dart';
 import '../state/last_route.dart';
 import '../storage/app_database.dart';
@@ -19,6 +20,7 @@ class ServiceLocator {
   late Preferences preferences;
   late AppDatabase database;
   late ApiClient apiClient;
+  late LocationService locationService;
   late AuthRepository authRepository;
   late HotspotsRepository hotspotsRepository;
   late PredictRepository predictRepository;
@@ -58,6 +60,7 @@ class ServiceLocator {
   }
 
   void _wire() {
+    locationService = const LocationService();
     authRepository = AuthRepository(api: apiClient, preferences: preferences);
     hotspotsRepository = HotspotsRepository(api: apiClient, database: database);
     predictRepository = PredictRepository(api: apiClient, database: database);
