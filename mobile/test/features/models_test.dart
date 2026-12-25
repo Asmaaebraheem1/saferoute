@@ -426,6 +426,22 @@ void main() {
       const filter = MapFilter(when: 'rain');
       expect(filter.matches(danger), isTrue);
       expect(filter.matches(mild), isFalse);
+      expect(
+        filter.matches(
+          const HotspotCell(
+            cellId: 'c',
+            year: 2025,
+            lat: 51.5,
+            lng: -0.1,
+            riskIndex: 70,
+            riskBand: 'danger',
+            collisions: 10,
+            ksi: 3,
+            topCondition: 'طريق مبلل',
+          ),
+        ),
+        isTrue,
+      );
     });
   });
 }

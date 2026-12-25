@@ -29,8 +29,17 @@ class ApiClient {
 
   void setBaseUrl(String baseUrl) => _dio.options.baseUrl = baseUrl;
 
+  Map<String, dynamic> get _localeHeaders =>
+      {'X-Locale': preferences.locale.languageCode};
+
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) {
-    return _send(() => _dio.get<dynamic>(path, queryParameters: _clean(query)));
+    return _send(
+      () => _dio.get<dynamic>(
+        path,
+        queryParameters: _clean(query),
+        options: Options(headers: _localeHeaders),
+      ),
+    );
   }
 
   Future<dynamic> post(
@@ -39,17 +48,32 @@ class ApiClient {
     Map<String, dynamic>? query,
   }) {
     return _send(
-      () =>
-          _dio.post<dynamic>(path, data: body, queryParameters: _clean(query)),
+      () => _dio.post<dynamic>(
+        path,
+        data: body,
+        queryParameters: _clean(query),
+        options: Options(headers: _localeHeaders),
+      ),
     );
   }
 
   Future<dynamic> patch(String path, {Object? body}) {
-    return _send(() => _dio.patch<dynamic>(path, data: body));
+    return _send(
+      () => _dio.patch<dynamic>(
+        path,
+        data: body,
+        options: Options(headers: _localeHeaders),
+      ),
+    );
   }
 
   Future<dynamic> delete(String path) {
-    return _send(() => _dio.delete<dynamic>(path));
+    return _send(
+      () => _dio.delete<dynamic>(
+        path,
+        options: Options(headers: _localeHeaders),
+      ),
+    );
   }
 
   Map<String, dynamic>? _clean(Map<String, dynamic>? query) {

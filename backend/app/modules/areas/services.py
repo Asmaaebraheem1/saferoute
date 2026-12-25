@@ -48,7 +48,12 @@ def list_areas(q: str | None, page: int, per_page: int, sort: str, locale: str):
     else:
         query = query.order_by(Area.name_en.asc())
     items, meta = paginate(query, page, per_page)
-    return [area.to_api(locale) for area in items], meta
+    payloads = []
+    for area in items:
+        payload = area.to_api(locale)
+        payload["stats"] = aggregate_stats(area.id)
+        payloads.append(payload)
+    return payloads, meta
 
 
 def _condition_stats(area_id: int, *conditions) -> tuple[int, float]:

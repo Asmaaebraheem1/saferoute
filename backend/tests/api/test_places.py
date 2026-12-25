@@ -8,6 +8,12 @@ def test_areas_list_paginates(client):
     assert data["meta"]["total"] == 12
     assert len(data["data"]) == 5
     assert data["meta"]["pages"] == 3
+    first = data["data"][0]
+    assert first["stats"]["collisions"] > 0
+    assert 0 <= first["stats"]["ksi_rate"] <= 1
+    assert first["stats"]["dangerous_cells"] >= 0
+    assert first["stats"]["worst_risk_index"] is not None
+    assert "night_collisions" in first["stats"] and "rain_collisions" in first["stats"]
 
 
 def test_areas_search_matches_english_and_arabic(client):

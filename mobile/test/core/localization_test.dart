@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saferoute/core/localization/app_localizations.dart';
+import 'package:saferoute/core/localization/condition_label.dart';
 
 void main() {
   test('english and arabic have exactly the same keys', () {
@@ -48,5 +49,18 @@ void main() {
     expect(english.t('missing.key'), 'missing.key');
     expect(english.t('map.risk.cells', {'count': '12'}), '12 cells shown');
     expect(arabic.isArabic, isTrue);
+  });
+
+  test('hotspot conditions are localized from either language', () {
+    const english = AppLocalizations(Locale('en'));
+    const arabic = AppLocalizations(Locale('ar'));
+    expect(conditionLabel(english, 'wet road'), 'Wet road');
+    expect(conditionLabel(arabic, 'wet road'), 'طريق مبلل');
+    expect(conditionLabel(arabic, 'طريق مبلل'), 'طريق مبلل');
+    expect(conditionLabel(english, 'طريق مبلل'), 'Wet road');
+    expect(conditionLabel(english, 'clear weather'), 'Clear weather');
+    expect(conditionLabel(arabic, 'fog'), 'ضباب');
+    expect(conditionLabel(arabic, 'unknown value'), 'unknown value');
+    expect(conditionLabel(english, null), '');
   });
 }

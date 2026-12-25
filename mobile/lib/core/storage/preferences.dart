@@ -20,6 +20,7 @@ class Preferences {
   static const _kFilterMode = 'map.filter_mode';
   static const _kFilterWhen = 'map.filter_when';
   static const _kFilterSerious = 'map.filter_serious';
+  static const _kHomeAreaId = 'profile.home_area_id';
 
   static Future<Preferences> create() async {
     return Preferences(await SharedPreferences.getInstance());
@@ -33,6 +34,7 @@ class Preferences {
   String get role => _prefs.getString(_kRole) ?? 'guest';
   String get transportMode => _prefs.getString(_kMode) ?? 'car';
   String get ageBand => _prefs.getString(_kAge) ?? '25-34';
+  int? get homeAreaId => _prefs.getInt(_kHomeAreaId);
   bool get onboardingDone => _prefs.getBool(_kOnboarded) ?? false;
 
   /// Map filter choices, persisted so "Apply" survives a restart and is read by the map.
@@ -70,6 +72,7 @@ class Preferences {
     required String role,
     String? transportMode,
     String? ageBand,
+    int? homeAreaId,
   }) async {
     await _prefs.setInt(_kUserId, id);
     await _prefs.setString(_kEmail, email);
@@ -77,6 +80,9 @@ class Preferences {
     await _prefs.setString(_kRole, role);
     if (transportMode != null) await _prefs.setString(_kMode, transportMode);
     if (ageBand != null) await _prefs.setString(_kAge, ageBand);
+    if (homeAreaId != null) {
+      await _prefs.setInt(_kHomeAreaId, homeAreaId);
+    }
   }
 
   Future<void> saveProfile({
@@ -108,5 +114,6 @@ class Preferences {
     await _prefs.remove(_kRefresh);
     await _prefs.remove(_kUserId);
     await _prefs.remove(_kRole);
+    await _prefs.remove(_kHomeAreaId);
   }
 }

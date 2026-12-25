@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/localization/condition_label.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/risk.dart';
 import '../../../core/widgets/async_view.dart';
@@ -119,7 +120,10 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage> {
     final band = cell?.riskBand ?? riskBandForScore(area?.worstRiskIndex ?? 0);
     final title = cell == null
         ? (area?.name ?? '')
-        : (_areaName ?? cell.topCondition ?? cell.cellId);
+        : (_areaName ??
+            (conditionLabel(l, cell.topCondition).isEmpty
+                ? cell.cellId
+                : conditionLabel(l, cell.topCondition)));
     final meta = cell == null
         ? '${area?.region ?? ''} · ${area?.collisions ?? '-'} '
             '${l.t('place.collisions')}'
@@ -221,7 +225,9 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage> {
         factors.add(
           _Factor(
             Icons.water_drop_outlined,
-            l.t('place.factor.condition', {'condition': condition}),
+            l.t('place.factor.condition', {
+              'condition': conditionLabel(l, condition),
+            }),
           ),
         );
       }
