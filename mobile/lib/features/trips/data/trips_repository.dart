@@ -15,6 +15,13 @@ class TripsRepository {
     int? destAreaId,
     String transportMode = 'car',
     String? when,
+    int? hour,
+    int? dayOfWeek,
+    int? month,
+    String? ageBand,
+    String? roadType,
+    String? junctionDetail,
+    int? speedLimit,
   }) async {
     final data = await api.post(
       '/trips/plan',
@@ -31,6 +38,13 @@ class TripsRepository {
         },
         'transport_mode': transportMode,
         if (when != null) 'when': when,
+        if (hour != null) 'hour': hour,
+        if (dayOfWeek != null) 'day_of_week': dayOfWeek,
+        if (month != null) 'month': month,
+        if (ageBand != null) 'age_band': ageBand,
+        if (roadType != null) 'road_type': roadType,
+        if (junctionDetail != null) 'junction_detail': junctionDetail,
+        if (speedLimit != null) 'speed_limit': speedLimit,
       },
     );
     return TripPlan.fromJson((data as Map).cast<String, dynamic>());

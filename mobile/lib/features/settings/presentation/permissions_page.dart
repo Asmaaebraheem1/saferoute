@@ -368,7 +368,6 @@ class _CityButton extends StatelessWidget {
 /// is the sub-pixel ink centroid of that run in `design/preview/permissions-*.png`
 /// minus the same centroid in the render; none of them move the layout.
 extension on Widget {
-  Widget shifted(double dy) => dy == 0
-      ? this
-      : Transform.translate(offset: Offset(0, dy), child: this);
+  Widget shifted(double dy) =>
+      dy == 0 ? this : Transform.translate(offset: Offset(0, dy), child: this);
 }

@@ -9,10 +9,14 @@ words, one actionable tip, and an optional natural-language explanation.
 
 | Screen | Elements |
 |---|---|
-| `ResultPage` | band circle (safe/caution/danger), KSI %, top-3 reason rows, one tip, best-time link, model version footnote |
+| `ResultPage` | band circle (safe/caution/danger) for the trip's current conditions, KSI %, top-3 reason rows, destination place-risk card (risk index, recorded collisions, KSI rate from `/areas/{id}`), one tip, best-time link, model version footnote |
 
 Rules: validation errors appear under the field, never as a toast; empty/loading/error states are
-explicit; every string is an ARB key.
+explicit; every string is an ARB key. The band and percentage answer "how risky is this trip now"
+(hour, mode, weather); the place card answers "how dangerous is this destination" from recorded
+collisions. Factor rows are localized per tag family (`factor.transport`, `factor.road`,
+`factor.light`, `factor.surface`, `factor.weather`, `factor.speed`, `factor.age`, `factor.hour`,
+`factor.day`) so raw feature tags never appear on the AR screen.
 
 ## Screen logic (BLoC)
 
@@ -36,7 +40,8 @@ contains a number that contradicts the payload.
 
 ## Acceptance criteria
 
-1. Band colour and label match the probability/threshold from the API.
+1. Band colour and label match the probability/threshold from the API, scored on the trip's
+   current conditions (`hour`, `day_of_week`, `month`, `transport_mode`, profile `age_band`).
 2. Exactly 1–3 factors, sorted by absolute contribution, with direction arrows.
 3. Tip text is one sentence and never promises safety.
 4. With no API key the screen still shows the reason rows and the template sentence.

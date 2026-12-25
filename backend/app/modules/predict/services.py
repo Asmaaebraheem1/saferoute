@@ -155,6 +155,32 @@ def _fill_conditions(
     return filled, "forecast" if live else "default"
 
 
+def condition_preview(lat: float, lng: float, payload: dict, date: str | None = None) -> dict:
+    """Score one condition set without persistence.
+
+    Used by the trip planner: the route risk has to answer "how severe would a collision be
+    under today's conditions?" without writing a row to `predictions` for every candidate
+    route. Missing light/weather/surface are filled from the forecast exactly like `/predict`.
+    Returns `{}` when no model and no fallback is available.
+    """
+    from flask import current_app
+
+    scoring_input = dict(payload)
+    filled, conditions_source = _fill_conditions(scoring_input, lat, lng, date)
+    scoring_input.update(filled)
+
+    if MODEL.is_loaded:
+        result = MODEL.score(scoring_input)
+    elif current_app.config.get("MODEL_FALLBACK_ENABLED", True):
+        result = MODEL.fallback_score(scoring_input)
+    else:
+        return {}
+
+    result["conditions_source"] = conditions_source
+    result["conditions"] = {name: scoring_input.get(name) for name, _ in CONDITION_FIELDS}
+    return result
+
+
 def predict(
     payload: dict,
     user_id: int | None,
@@ -196,9 +222,7 @@ def predict(
     result["lng"] = round(lng, 6)
     result["area_id"] = area_id
     result["conditions_source"] = conditions_source
-    result["conditions"] = {
-        name: scoring_input.get(name) for name, _ in CONDITION_FIELDS
-    }
+    result["conditions"] = {name: scoring_input.get(name) for name, _ in CONDITION_FIELDS}
     result["explanation"] = {"en": _explanation(result, "en"), "ar": _explanation(result, "ar")}
     result["explanation_locale"] = locale
     result["explanation_source"] = "template"

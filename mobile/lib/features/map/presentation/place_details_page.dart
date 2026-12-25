@@ -851,7 +851,6 @@ class _Sheet extends StatelessWidget {
 /// while the mockup keeps Chrome's fractional baselines, so a run can land half
 /// a design pixel high or low even when its line box is exact. Paint-only.
 extension on Widget {
-  Widget shifted(double dy) => dy == 0
-      ? this
-      : Transform.translate(offset: Offset(0, dy), child: this);
+  Widget shifted(double dy) =>
+      dy == 0 ? this : Transform.translate(offset: Offset(0, dy), child: this);
 }

@@ -10,12 +10,28 @@ from app.core.extensions import db
 from app.modules.trips import planner
 from app.modules.trips.models import ALLOWED_TRANSITIONS, Trip, TripRoute
 
+PLAN_CONDITION_KEYS = (
+    "hour",
+    "day_of_week",
+    "month",
+    "age_band",
+    "road_type",
+    "junction_detail",
+    "speed_limit",
+)
+
 
 def plan_trip(data: dict) -> dict:
     origin = data["origin"]
     destination = data["destination"]
-    result = planner.plan(origin, destination, data.get("transport_mode", "car"))
-    return result
+    conditions = {key: data.get(key) for key in PLAN_CONDITION_KEYS}
+    return planner.plan(
+        origin,
+        destination,
+        data.get("transport_mode", "car"),
+        conditions=conditions,
+        when=data.get("when"),
+    )
 
 
 def save_plan(user_id: int, data: dict, result: dict) -> dict:

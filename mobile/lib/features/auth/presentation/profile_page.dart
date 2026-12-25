@@ -476,9 +476,8 @@ class _SectionCaption extends StatelessWidget {
 
 /// Shifts a text run's paint by [dy] without touching its layout.
 extension on Widget {
-  Widget shifted(double dy) => dy == 0
-      ? this
-      : Transform.translate(offset: Offset(0, dy), child: this);
+  Widget shifted(double dy) =>
+      dy == 0 ? this : Transform.translate(offset: Offset(0, dy), child: this);
 }
 
 /// 54-tall plain input: 16 radius, 1.5px #D5DBE5 border, white.

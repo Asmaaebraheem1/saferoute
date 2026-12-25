@@ -9,7 +9,7 @@ and lets the user compare two areas or share the plan.
 
 | Screen | Elements |
 |---|---|
-| `RoutePage` | map with 2 polylines, route cards (risk band, minutes, km, hotspots crossed), choose, share, start drive |
+| `RoutePage` | map with 2 polylines, endpoints card (origin and destination names), route cards (risk band, minutes, km, hotspots crossed, current-conditions risk), choose, share, start drive |
 | `ComparePage` | two area pickers, car/walking tabs, side-by-side risk + KSI rate |
 | `ShareTripPage` | contacts list, message preview, share sheet |
 
@@ -29,8 +29,20 @@ explicit; every string is an ARB key.
 | POST | `/trips` | JWT | persist the chosen trip |
 | GET | `/areas/compare?a=&b=&mode=` | public | area comparison |
 
-Route generation is deterministic from the seeded graph (contract is provider-ready). Risk per route =
-max cell risk on the path + mean of the top 3 cells, banded with the same thresholds.
+Route generation is deterministic from the seeded graph (contract is provider-ready). Each route carries
+the danger of the places it crosses and the danger of the trip's current conditions:
+
+```
+hotspot_risk   = hotspot-only score of the path (max cell risk + mean of the top 3 cells)
+condition_risk = score of the model on when the trip happens (hour/day/month/transport/age) at the
+                 destination coordinates, with weather/surface/light filled by the forecast when absent
+risk_score     = round(min(100, 0.6 * hotspot_risk + 0.4 * condition_risk), 1)
+```
+
+When the request carries no `hour`, no condition score is computed and `risk_score == hotspot_risk`
+(backward compatible). The response adds `condition` (probability, risk score, band, factors,
+conditions, source) and `weights: {hotspot: 0.6, condition: 0.4}`, and every route exposes
+`hotspot_risk` and `condition_risk`.
 
 ## Data
 

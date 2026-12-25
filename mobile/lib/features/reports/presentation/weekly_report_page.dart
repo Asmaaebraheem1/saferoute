@@ -551,58 +551,58 @@ class _Hero extends StatelessWidget {
           child: CustomPaint(painter: _HeroShadowPainter()),
         ),
         Container(
-      // Mockup: `padding:20px 22px`, one 56px number and a two-line label (96px).
-      constraints: const BoxConstraints(minHeight: 96),
-      padding: const EdgeInsetsDirectional.fromSTEB(22, 20, 22, 20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Tokens.primary, Tokens.primaryMid],
-        ),
-        borderRadius: BorderRadius.circular(Tokens.r26),
-      ),
-      child: Row(
-        children: [
-          Text(
-            count,
-            style: const TextStyle(
-              fontSize: 56,
-              height: 1,
-              fontWeight: FontWeight.w800,
-              color: Tokens.surface,
-              fontFamily: Tokens.fontLatin,
+          // Mockup: `padding:20px 22px`, one 56px number and a two-line label (96px).
+          constraints: const BoxConstraints(minHeight: 96),
+          padding: const EdgeInsetsDirectional.fromSTEB(22, 20, 22, 20),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Tokens.primary, Tokens.primaryMid],
             ),
+            borderRadius: BorderRadius.circular(Tokens.r26),
           ),
-          const SizedBox(width: Tokens.s8),
-          Flexible(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: Tokens.surface,
-                  ),
+          child: Row(
+            children: [
+              Text(
+                count,
+                style: const TextStyle(
+                  fontSize: 56,
+                  height: 1,
+                  fontWeight: FontWeight.w800,
+                  color: Tokens.surface,
+                  fontFamily: Tokens.fontLatin,
                 ),
-                const SizedBox(height: Tokens.s1),
-                Opacity(
-                  opacity: 0.9,
-                  child: Text(
-                    sub,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Tokens.surface,
+              ),
+              const SizedBox(width: Tokens.s8),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Tokens.surface,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: Tokens.s1),
+                    Opacity(
+                      opacity: 0.9,
+                      child: Text(
+                        sub,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Tokens.surface,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
         ),
       ],
     );

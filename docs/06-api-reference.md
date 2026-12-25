@@ -227,13 +227,25 @@ Response `200`:
 ```json
 { "origin": { "lat": 51.507, "lng": -0.128, "area_id": 3 },
   "destination": { "lat": 51.519, "lng": -0.102, "area_id": 5 },
-  "when": "2026-12-05T18:30:00Z", "transport_mode": "car" }
+  "when": "2026-12-05T18:30:00Z", "transport_mode": "car",
+  "hour": 18, "day_of_week": 5, "month": 12, "age_band": "25-34",
+  "road_type": "single_carriageway", "junction_detail": null, "speed_limit": 30 }
 ```
 
-Response: `data` = `{ "routes": [ { "label": "safest", "risk_score": 34.2, "risk_band": "caution",
-"distance_km": 6.4, "duration_min": 22, "hotspots": ["51.507:-0.128"], "geometry": {...} }, ... ] }`.
-Routes are generated deterministically from the seeded road graph (no external routing provider in
-v1); the contract is provider-agnostic so OpenRouteService can replace it later.
+`hour`, `day_of_week`, `month`, `age_band`, `road_type`, `junction_detail` and `speed_limit` are
+optional; when `hour` is present (or derived from `when`) the trip's conditions are scored with the
+severity model and blended with the route's danger spots.
+
+Response: `data` = `{ "routes": [ { "label": "safest", "risk_score": 26.3, "risk_band": "safe",
+"hotspot_risk": 33.0, "condition_risk": 16.3, "distance_km": 6.4, "duration_min": 22,
+"hotspots": ["51.507:-0.128"], "geometry": {...} }, ... ],
+"condition": { "ksi_probability": 0.1631, "risk_score": 16.3, "risk_band": "safe",
+"factors": [...], "conditions": {...}, "conditions_source": "forecast" },
+"weights": { "hotspot": 0.6, "condition": 0.4 } }`.
+`risk_score = 0.6 * hotspot_risk + 0.4 * condition_risk`; without `hour`/`when` it equals
+`hotspot_risk` and `condition` is `null`. Routes are generated deterministically from the seeded
+road graph (no external routing provider in v1); the contract is provider-agnostic so
+OpenRouteService can replace it later.
 
 ## Saved places, alerts, reports, SOS
 

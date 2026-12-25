@@ -101,6 +101,8 @@ class AppRouter {
               destLat: (extra['destLat'] as num?)?.toDouble(),
               destLng: (extra['destLng'] as num?)?.toDouble(),
               destName: extra['destName'] as String?,
+              originName: extra['originName'] as String?,
+              destAreaId: (extra['destAreaId'] as num?)?.toInt(),
             );
           },
         ),
@@ -116,6 +118,7 @@ class AppRouter {
               plan: plan,
               selected: selected,
               destName: extra['destName'] as String?,
+              originName: extra['originName'] as String?,
             );
           },
         ),

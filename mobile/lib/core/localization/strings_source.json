@@ -311,6 +311,10 @@
     "en": "From",
     "ar": "من"
   },
+  "check.origin.empty": {
+    "en": "Choose a start",
+    "ar": "اختر نقطة البداية"
+  },
   "check.q.dest": {
     "en": "Where are you going?",
     "ar": "إلى أين تذهب؟"
@@ -319,9 +323,17 @@
     "en": "How are you travelling?",
     "ar": "كيف ستتنقل؟"
   },
+  "check.q.origin": {
+    "en": "Where are you starting from?",
+    "ar": "من أين تنطلق؟"
+  },
   "check.q.when": {
     "en": "When?",
     "ar": "متى؟"
+  },
+  "check.same.points": {
+    "en": "The start and the destination must be different.",
+    "ar": "نقطة البداية والوجهة يجب أن تكونا مختلفتين."
   },
   "check.slot.evening": {
     "en": "Evening",
@@ -558,6 +570,134 @@
   "drive.zone.distance": {
     "en": "Danger zone for the next 600 m",
     "ar": "منطقة خطر لمسافة 600 م"
+  },
+  "factor.age": {
+    "en": "Age band {band}",
+    "ar": "الفئة العمرية {band}"
+  },
+  "factor.day": {
+    "en": "Day {day} of the week",
+    "ar": "اليوم {day} من الأسبوع"
+  },
+  "factor.hour": {
+    "en": "Hour {hour}",
+    "ar": "الساعة {hour}"
+  },
+  "factor.junction.crossroads": {
+    "en": "At a crossroads",
+    "ar": "عند تقاطع رباعي"
+  },
+  "factor.junction.not_at_junction": {
+    "en": "Not at a junction",
+    "ar": "ليس عند تقاطع"
+  },
+  "factor.junction.other": {
+    "en": "At another junction",
+    "ar": "عند تقاطع آخر"
+  },
+  "factor.junction.private_drive": {
+    "en": "On a private drive",
+    "ar": "مدخل خاص"
+  },
+  "factor.junction.roundabout": {
+    "en": "At a roundabout",
+    "ar": "عند دوار"
+  },
+  "factor.junction.t_junction": {
+    "en": "At a T-junction",
+    "ar": "عند تقاطع T"
+  },
+  "factor.light.dark_lit": {
+    "en": "After dark, on a lit road",
+    "ar": "بعد الغروب على طريق مضاء"
+  },
+  "factor.light.dark_unknown": {
+    "en": "Poor light",
+    "ar": "إضاءة ضعيفة"
+  },
+  "factor.light.dark_unlit": {
+    "en": "After dark, on an unlit road",
+    "ar": "بعد الغروب على طريق بلا إنارة"
+  },
+  "factor.light.daylight": {
+    "en": "In daylight",
+    "ar": "في النهار"
+  },
+  "factor.road.dual_carriageway": {
+    "en": "Road: dual carriageway",
+    "ar": "نوع الطريق: مسار مزدوج"
+  },
+  "factor.road.one_way": {
+    "en": "Road: one-way street",
+    "ar": "نوع الطريق: اتجاه واحد"
+  },
+  "factor.road.roundabout": {
+    "en": "Road: roundabout",
+    "ar": "نوع الطريق: دوار"
+  },
+  "factor.road.single_carriageway": {
+    "en": "Road: single carriageway",
+    "ar": "نوع الطريق: مسار واحد"
+  },
+  "factor.road.slip_road": {
+    "en": "Road: slip road",
+    "ar": "نوع الطريق: طريق فرعي"
+  },
+  "factor.road.unknown": {
+    "en": "Road: unknown type",
+    "ar": "نوع الطريق: غير معروف"
+  },
+  "factor.speed": {
+    "en": "Speed limit {limit} mph",
+    "ar": "حد السرعة {limit} ميل/س"
+  },
+  "factor.surface.dry": {
+    "en": "Dry road surface",
+    "ar": "سطح الطريق جاف"
+  },
+  "factor.surface.flood": {
+    "en": "Flooded road",
+    "ar": "طريق مغمور بالمياه"
+  },
+  "factor.surface.other": {
+    "en": "Other road surface",
+    "ar": "حالة سطح أخرى"
+  },
+  "factor.surface.snow": {
+    "en": "Snowy road surface",
+    "ar": "سطح الطريق مغطى بالثلج"
+  },
+  "factor.surface.wet": {
+    "en": "Wet road surface",
+    "ar": "سطح الطريق مبلل"
+  },
+  "factor.transport": {
+    "en": "Transport mode: {value}",
+    "ar": "وسيلة التنقل: {value}"
+  },
+  "factor.weather.fine": {
+    "en": "Fine weather",
+    "ar": "طقس صافٍ"
+  },
+  "factor.weather.fog": {
+    "en": "In fog",
+    "ar": "في الضباب"
+  },
+  "factor.weather.other": {
+    "en": "Other weather",
+    "ar": "طقس آخر"
+  },
+  "factor.weather.rain": {
+    "en": "In rain",
+    "ar": "في المطر"
+  },
+  "factor.weather.snow": {
+    "en": "In snow",
+    "ar": "في الثلج"
+  },
+  "factor.weather.wind": {
+    "en": "In strong wind",
+    "ar": "في رياح قوية"
   },
   "filter.apply": {
     "en": "Show on map",
@@ -1119,6 +1259,10 @@
     "en": "Best time instead",
     "ar": "أفضل وقت بديل"
   },
+  "result.conditions.note": {
+    "en": "Based on this trip's current conditions: time, transport and weather",
+    "ar": "حسب ظروف الرحلة الحالية: الوقت ووسيلة النقل والطقس"
+  },
   "result.distance": {
     "en": "Distance",
     "ar": "المسافة"
@@ -1159,6 +1303,22 @@
     "en": "{pct} chance of serious injury",
     "ar": "احتمال إصابة خطيرة {pct}"
   },
+  "result.place.collisions": {
+    "en": "{count} recorded collisions",
+    "ar": "{count} حادثاً مسجلاً"
+  },
+  "result.place.index": {
+    "en": "Risk index {score}/100",
+    "ar": "مؤشر الخطورة {score} من 100"
+  },
+  "result.place.ksi": {
+    "en": "{percent}% serious or fatal",
+    "ar": "{percent}% إصابات خطيرة أو وفيات"
+  },
+  "result.place.title": {
+    "en": "Place risk · recorded collisions",
+    "ar": "خطر المكان · من الحوادث السابقة"
+  },
   "result.reason.dark": {
     "en": "It will be dark, with no street lights",
     "ar": "الطريق سيكون مظلماً بلا إنارة"
@@ -1166,6 +1326,10 @@
   "result.reason.speed": {
     "en": "The road has a 60 mph limit",
     "ar": "السرعة المسموحة عالية (60 ميل)"
+  },
+  "result.route": {
+    "en": "From {from} to {to}",
+    "ar": "من {from} إلى {to}"
   },
   "result.safest": {
     "en": "Safest route",
@@ -1239,9 +1403,17 @@
     "en": "avoids {count} danger spots",
     "ar": "يتجنب {count} أماكن خطيرة"
   },
+  "route.meta.conditions": {
+    "en": "current conditions {pct}",
+    "ar": "ظروف الرحلة {pct}"
+  },
   "route.meta.passes": {
     "en": "passes {count} danger spots",
     "ar": "يمر بـ {count} أماكن خطيرة"
+  },
+  "route.note": {
+    "en": "Route risk = 60% danger spots on the route + 40% current trip conditions",
+    "ar": "خطورة المسار = ٦٠٪ أماكن خطرة على الطريق + ٤٠٪ ظروف الرحلة الحالية"
   },
   "route.title": {
     "en": "Safest route",

@@ -216,6 +216,54 @@ void main() {
       expect(plan.safest.distanceKm, 6.4);
       expect(plan.safest.geometry.length, 2);
       expect(plan.safest.geometry.first.last, 51.5);
+      expect(plan.conditionRisk, isNull);
+      expect(plan.safest.conditionRisk, isNull);
+    });
+
+    test('plan reads the condition block and the blended route risk', () {
+      final plan = TripPlan.fromJson({
+        'condition': {
+          'ksi_probability': 0.1631,
+          'risk_score': 16.3,
+          'risk_band': 'safe',
+          'conditions_source': 'forecast',
+          'conditions': {
+            'light_conditions': 'daylight',
+            'weather_conditions': 'rain',
+            'road_surface_conditions': 'wet',
+          },
+          'factors': [
+            {'feature': 'transport_mode=motorcycle', 'contribution': 0.4},
+          ],
+        },
+        'routes': [
+          {
+            'label': 'safest',
+            'risk_score': 26.3,
+            'risk_band': 'safe',
+            'hotspot_risk': 33.0,
+            'condition_risk': 16.3,
+            'distance_km': 6.4,
+            'duration_min': 22,
+            'hotspots': ['a'],
+            'geometry': {
+              'type': 'LineString',
+              'coordinates': [
+                [-0.1, 51.5],
+                [-0.11, 51.51],
+              ],
+            },
+          },
+        ],
+      });
+      expect(plan.conditionProbability, 0.1631);
+      expect(plan.conditionRisk, 16.3);
+      expect(plan.conditionsSource, 'forecast');
+      expect(plan.conditions?['weather_conditions'], 'rain');
+      expect(plan.conditionFactors, ['transport_mode=motorcycle']);
+      expect(plan.safest.hotspotRisk, 33.0);
+      expect(plan.safest.conditionRisk, 16.3);
+      expect(plan.safest.riskScore, 26.3);
     });
 
     test('summary picks the locale headline', () {

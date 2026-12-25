@@ -25,32 +25,32 @@ API_URL = "https://api.open-meteo.com/v1/forecast"
 
 # WMO 4677 weather codes, as documented by Open-Meteo.
 _CODE_TO_WEATHER: dict[int, str] = {
-    0: "fine",    # clear sky
-    1: "fine",    # mainly clear
-    2: "fine",    # partly cloudy
-    3: "fine",    # overcast
+    0: "fine",  # clear sky
+    1: "fine",  # mainly clear
+    2: "fine",  # partly cloudy
+    3: "fine",  # overcast
     45: "fog",
-    48: "fog",    # depositing rime fog
-    51: "rain",   # light drizzle
+    48: "fog",  # depositing rime fog
+    51: "rain",  # light drizzle
     53: "rain",
     55: "rain",
-    56: "rain",   # freezing drizzle
+    56: "rain",  # freezing drizzle
     57: "rain",
-    61: "rain",   # light rain
+    61: "rain",  # light rain
     63: "rain",
     65: "rain",
-    66: "rain",   # freezing rain
+    66: "rain",  # freezing rain
     67: "rain",
-    71: "snow",   # light snow
+    71: "snow",  # light snow
     73: "snow",
     75: "snow",
-    77: "snow",   # snow grains
-    80: "rain",   # rain showers
+    77: "snow",  # snow grains
+    80: "rain",  # rain showers
     81: "rain",
     82: "rain",
-    85: "snow",   # snow showers
+    85: "snow",  # snow showers
     86: "snow",
-    95: "rain",   # thunderstorm
+    95: "rain",  # thunderstorm
     96: "rain",
     99: "rain",
 }
@@ -104,7 +104,9 @@ def _cache_key(lat: float, lng: float, day: str) -> tuple[float, float, str]:
     return (round(lat, 2), round(lng, 2), day)
 
 
-def _fetch_day(lat: float, lng: float, day: str, timeout: float) -> dict[int, dict[str, Any]] | None:
+def _fetch_day(
+    lat: float, lng: float, day: str, timeout: float
+) -> dict[int, dict[str, Any]] | None:
     """One hourly forecast for the day, keyed by hour. None on any failure."""
     params = {
         "latitude": f"{lat:.4f}",
@@ -136,7 +138,7 @@ def _fetch_day(lat: float, lng: float, day: str, timeout: float) -> dict[int, di
         code = codes[index] if index < len(codes) else None
         weather = weather_from_code(code)
         wind = winds[index] if index < len(winds) else None
-        if weather == "fine" and isinstance(wind, (int, float)) and wind >= WIND_STRONG_KMH:
+        if weather == "fine" and isinstance(wind, int | float) and wind >= WIND_STRONG_KMH:
             weather = "wind"
         day_flag = is_day[index] if index < len(is_day) else None
         light = light_from_day_flag(day_flag)

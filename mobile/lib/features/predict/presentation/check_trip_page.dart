@@ -72,7 +72,9 @@ class _CheckTripPageState extends State<CheckTripPage> {
             : areas
                 .where((area) => area.id == widget.initialAreaId)
                 .firstOrNull;
-        _destination = areas.length > 1 ? areas[1] : null;
+        _origin ??= areas.isEmpty ? null : areas.first;
+        _destination =
+            areas.where((area) => area.id != _origin?.id).firstOrNull;
       });
     } catch (_) {
       if (!mounted) return;
@@ -80,9 +82,11 @@ class _CheckTripPageState extends State<CheckTripPage> {
     }
   }
 
-  Future<void> _pickDestination() async {
+  Future<void> _pickArea({required bool origin}) async {
     final l = AppLocalizations.of(context);
     if (_areas.isEmpty) return;
+    final excludeId = origin ? _destination?.id : _origin?.id;
+    final choices = _areas.where((area) => area.id != excludeId).toList();
     final picked = await showModalBottomSheet<Area>(
       context: context,
       backgroundColor: Tokens.surface,
@@ -104,7 +108,7 @@ class _CheckTripPageState extends State<CheckTripPage> {
                 Tokens.s6,
               ),
               child: Text(
-                l.t('check.q.dest'),
+                l.t(origin ? 'check.q.origin' : 'check.q.dest'),
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -112,7 +116,7 @@ class _CheckTripPageState extends State<CheckTripPage> {
                 ),
               ),
             ),
-            ..._areas.map(
+            ...choices.map(
               (area) => ListTile(
                 title: Text(
                   area.name,
@@ -134,7 +138,13 @@ class _CheckTripPageState extends State<CheckTripPage> {
       ),
     );
     if (picked != null && mounted) {
-      setState(() => _destination = picked);
+      setState(() {
+        if (origin) {
+          _origin = picked;
+        } else {
+          _destination = picked;
+        }
+      });
     }
   }
 
@@ -144,6 +154,13 @@ class _CheckTripPageState extends State<CheckTripPage> {
         (_origin == null || _destination == null)) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(l.t('check.need.points'))));
+      return;
+    }
+    if (_origin != null &&
+        _destination != null &&
+        _origin!.id == _destination!.id) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l.t('check.same.points'))));
       return;
     }
     setState(() => _busy = true);
@@ -161,6 +178,10 @@ class _CheckTripPageState extends State<CheckTripPage> {
         destAreaId: _destination?.id,
         transportMode: _mode,
         when: departure.toUtc().toIso8601String(),
+        hour: departure.hour,
+        dayOfWeek: departure.weekday,
+        month: departure.month,
+        ageBand: ServiceLocator.instance.preferences.ageBand,
       );
       if (!mounted) return;
       setState(() => _busy = false);
@@ -172,8 +193,10 @@ class _CheckTripPageState extends State<CheckTripPage> {
           'dayOfWeek': departure.weekday,
           'month': departure.month,
           'mode': _mode,
+          'originName': _origin?.name ?? '',
           'destLat': _destination?.lat ?? widget.initialLat,
           'destLng': _destination?.lng ?? widget.initialLng,
+          'destAreaId': _destination?.id,
           'destName': _destination?.name ?? '',
         },
       );
@@ -220,21 +243,33 @@ class _CheckTripPageState extends State<CheckTripPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // ---- 1 · destination ----------------------------
+                              // ---- 1 · origin --------------------------------
                               _Block(
                                 label: '1',
-                                question: l.t('check.q.dest'),
+                                question: l.t('check.q.origin'),
                                 child: _DestinationField(
-                                  value: _destination?.name ??
-                                      l.t('check.dest.empty'),
-                                  onTap: _pickDestination,
+                                  value: _origin?.name ??
+                                      l.t('check.origin.empty'),
+                                  onTap: () => _pickArea(origin: true),
                                 ),
                               ),
                               const SizedBox(height: Tokens.s12),
 
-                              // ---- 2 · when ----------------------------------
+                              // ---- 2 · destination ---------------------------
                               _Block(
                                 label: '2',
+                                question: l.t('check.q.dest'),
+                                child: _DestinationField(
+                                  value: _destination?.name ??
+                                      l.t('check.dest.empty'),
+                                  onTap: () => _pickArea(origin: false),
+                                ),
+                              ),
+                              const SizedBox(height: Tokens.s12),
+
+                              // ---- 3 · when ----------------------------------
+                              _Block(
+                                label: '3',
                                 question: l.t('check.q.when'),
                                 child: Column(
                                   crossAxisAlignment:
@@ -290,9 +325,9 @@ class _CheckTripPageState extends State<CheckTripPage> {
                               ),
                               const SizedBox(height: Tokens.s12),
 
-                              // ---- 3 · how -----------------------------------
+                              // ---- 4 · how -----------------------------------
                               _Block(
-                                label: '3',
+                                label: '4',
                                 question: l.t('check.q.mode'),
                                 child: Column(
                                   crossAxisAlignment:

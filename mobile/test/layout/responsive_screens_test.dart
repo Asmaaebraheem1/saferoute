@@ -35,7 +35,8 @@ import 'package:saferoute/features/settings/presentation/bloc/settings_cubit.dar
 /// Screens that need the network are excluded on purpose - they are covered by
 /// `test/screens/screens_render_test.dart`.
 class _Device {
-  const _Device(this.name, this.width, this.height, {this.topInset = 0, this.bottomInset = 0});
+  const _Device(this.name, this.width, this.height,
+      {this.topInset = 0, this.bottomInset = 0});
   final String name;
   final double width;
   final double height;
@@ -99,7 +100,8 @@ void main() {
     await tester.pumpWidget(
       MultiBlocProvider(
         providers: [
-          BlocProvider<AuthBloc>(create: (_) => AuthBloc(locator.authRepository)),
+          BlocProvider<AuthBloc>(
+              create: (_) => AuthBloc(locator.authRepository)),
           BlocProvider<SettingsCubit>(
             create: (_) => SettingsCubit(locator.preferences)..load(),
           ),
@@ -134,7 +136,8 @@ void main() {
   for (final entry in screens.entries) {
     testWidgets('${entry.key} fits when Arabic is selected', (tester) async {
       await pump(tester, const _Device('360x800', 360, 800, topInset: 32),
-          entry.value(), locale: 'ar');
+          entry.value(),
+          locale: 'ar');
       expect(tester.takeException(), isNull,
           reason: '${entry.key} overflowed in Arabic (longer strings, RTL)');
     });
@@ -163,7 +166,8 @@ void main() {
         device,
         RepaintBoundary(key: key, child: const LoginPage()),
       );
-      final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 1);
         final data = await image.toByteData(format: ui.ImageByteFormat.png);

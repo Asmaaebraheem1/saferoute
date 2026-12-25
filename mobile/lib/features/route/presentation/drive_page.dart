@@ -26,9 +26,8 @@ const double _bannerShadowHeight = 42;
 /// `9:52 pm` / `9:52 م` — the mockup prints hour *and* minutes; `formatHour` only knows the
 /// hour and upper-cases the suffix, which is a pixel and a wording difference.
 String _clockLabel(DateTime time, {required bool arabic}) {
-  final suffix = arabic
-      ? (time.hour < 12 ? 'ص' : 'م')
-      : (time.hour < 12 ? 'am' : 'pm');
+  final suffix =
+      arabic ? (time.hour < 12 ? 'ص' : 'م') : (time.hour < 12 ? 'am' : 'pm');
   final hour = time.hour % 12 == 0 ? 12 : time.hour % 12;
   return '$hour:${time.minute.toString().padLeft(2, '0')} $suffix';
 }

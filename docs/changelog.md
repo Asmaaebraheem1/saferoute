@@ -4,6 +4,27 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **ci**: the backend and mobile workflows now pass again. Backend lint fixed two pre-existing
+  findings in `app/modules/predict/weather.py` (line length, `isinstance(wind, int | float)`) and
+  `black` was applied; the mobile workflow no longer runs `flutter gen-l10n` (the app uses the
+  hand-written `AppLocalizations` delegate, so the step always failed before reaching the tests),
+  and `dart format` was applied to `lib` and `test` so the format gate is clean.
+- **fix(trips)**: the trip screens now ask where the trip starts and score the trip's own
+  conditions, not only the history of the road. Two bugs fell out of user review: the check screen
+  had no origin field (it silently used the profile area, shown as "My location"), and every
+  destination came back with the same number (0.1148) because the model's contract takes no
+  location feature — only hour, day, month, transport, age and the weather/light/surface. The
+  check screen now has four steps (origin, destination, when, how), the pickers hide the other
+  endpoint, and the same point twice is blocked with a message. `POST /trips/plan` accepts the trip
+  conditions (`hour`, `day_of_week`, `month`, `age_band`, `road_type`, `junction_detail`,
+  `speed_limit`), scores them with the severity model at the destination coordinates (weather,
+  light and surface filled from the forecast when absent), and returns
+  `risk_score = 0.6 * hotspot_risk + 0.4 * condition_risk` per route plus a top-level `condition`
+  block and `weights`; without `hour` it still returns the hotspot-only score. The result screen
+  says the band is about the trip's current conditions and adds a destination place-risk card
+  (risk index, recorded collisions, KSI rate from `/areas/{id}`) so different destinations read
+  differently; every model factor tag is now localized (EN + AR) instead of falling back to raw
+  English. Issue #3.
 - **docs**: added `docs/project-full-ar.md` and `deliverables/docs-pdf/project-full-ar.pdf`, a
   single Arabic explanation of the whole project - the Flutter app (26 screens, responsive
   frame, 219 tests), the Flask backend (72 modules, 34 routes, 18 tables, the /admin panel),

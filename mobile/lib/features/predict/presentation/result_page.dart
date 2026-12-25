@@ -8,6 +8,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/design_layout.dart';
 import '../../../core/utils/risk.dart';
+import '../../map/domain/area.dart';
 import '../../trips/domain/trip.dart';
 import 'bloc/predict_bloc.dart';
 
@@ -63,6 +64,8 @@ class ResultPage extends StatelessWidget {
     this.destLat,
     this.destLng,
     this.destName,
+    this.originName,
+    this.destAreaId,
   });
 
   final TripPlan plan;
@@ -73,6 +76,8 @@ class ResultPage extends StatelessWidget {
   final double? destLat;
   final double? destLng;
   final String? destName;
+  final String? originName;
+  final int? destAreaId;
 
   @override
   Widget build(BuildContext context) {
@@ -110,6 +115,8 @@ class ResultPage extends StatelessWidget {
         destLat: destLat,
         destLng: destLng,
         destName: destName,
+        originName: originName,
+        destAreaId: destAreaId,
       ),
     );
   }
@@ -124,6 +131,8 @@ class _ResultView extends StatelessWidget {
     required this.destName,
     this.destLat,
     this.destLng,
+    this.originName,
+    this.destAreaId,
   });
 
   final TripPlan plan;
@@ -133,6 +142,8 @@ class _ResultView extends StatelessWidget {
   final String? destName;
   final double? destLat;
   final double? destLng;
+  final String? originName;
+  final int? destAreaId;
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +200,16 @@ class _ResultView extends StatelessWidget {
                           Expanded(
                             child: Text(
                               [
-                                if (destName != null && destName!.isNotEmpty)
+                                if (originName != null &&
+                                    originName!.isNotEmpty &&
+                                    destName != null &&
+                                    destName!.isNotEmpty)
+                                  l.t('result.route', {
+                                    'from': originName!,
+                                    'to': destName!,
+                                  })
+                                else if (destName != null &&
+                                    destName!.isNotEmpty)
                                   destName!,
                                 l.t(_periodKey(hour)),
                                 // The mockup writes this line in lower case
@@ -225,6 +245,15 @@ class _ResultView extends StatelessWidget {
                                   'pct': percentLabel(probability),
                                 }),
                               ),
+                              const SizedBox(height: 6),
+                              Text(
+                                l.t('result.conditions.note'),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontSize: 12.5,
+                                  color: Tokens.muted,
+                                ),
+                              ),
                               const SizedBox(height: Tokens.s9),
 
                               // ---- why -------------------------------------
@@ -251,6 +280,15 @@ class _ResultView extends StatelessWidget {
                                     .toList(),
                               ),
                               const SizedBox(height: Tokens.s9),
+
+                              // ---- place risk (recorded collisions) --------
+                              if (destAreaId != null) ...[
+                                _PlaceRiskCard(
+                                  areaId: destAreaId!,
+                                  destName: destName,
+                                ),
+                                const SizedBox(height: Tokens.s9),
+                              ],
 
                               // ---- safer-time tip --------------------------
                               _TipCard(
@@ -281,6 +319,7 @@ class _ResultView extends StatelessWidget {
                                   'plan': plan,
                                   'selected': route,
                                   'destName': destName,
+                                  'originName': originName,
                                 },
                               ),
                             ),
@@ -312,28 +351,152 @@ String _periodKey(int hour) {
   return 'result.part.afternoon';
 }
 
-/// The model reports its factors as raw feature tags (`light_conditions=Darkness - no lighting
-/// at all`, `speed_limit=60`). The mockup words two of them, so those rows get the mockup's
-/// sentence — but only when the value actually says what the sentence claims; anything else is
-/// shown as the tag itself with its underscores turned into spaces.
+/// The model reports its factors as raw feature tags (`light_conditions=dark_unlit`,
+/// `speed_limit=60`, `transport_mode=car`). Every tag family is mapped to a localized sentence
+/// so the Arabic screen never shows raw English; an unknown tag falls back to readable words.
 String _reasonLabel(AppLocalizations l, String feature) {
   final parts = feature.split('=');
   final tag = parts.first.trim().toLowerCase();
   final value = parts.length > 1 ? parts.sublist(1).join('=').trim() : '';
   final lower = value.toLowerCase();
 
-  if (tag.contains('light') &&
-      (lower.contains('dark') || lower.contains('no lighting'))) {
-    return l.t('result.reason.dark');
-  }
-  if (tag.startsWith('speed')) {
-    final limit = RegExp(r'\d+').firstMatch(value)?.group(0);
-    if (limit == '60') return l.t('result.reason.speed');
+  switch (tag) {
+    case 'transport_mode':
+      return l.t('factor.transport', {'value': l.transport(lower)});
+    case 'road_type':
+      return _localizedValue(l, 'factor.road', lower);
+    case 'junction_detail':
+      return _localizedValue(l, 'factor.junction', lower);
+    case 'light_conditions':
+      return _localizedValue(l, 'factor.light', lower);
+    case 'weather_conditions':
+      return _localizedValue(l, 'factor.weather', lower);
+    case 'road_surface_conditions':
+      return _localizedValue(l, 'factor.surface', lower);
+    case 'speed_limit':
+      final limit = RegExp(r'\d+').firstMatch(value)?.group(0) ?? value;
+      return l.t('factor.speed', {'limit': limit});
+    case 'age_band':
+      return l.t('factor.age', {'band': value});
+    case 'hour':
+      final hour = RegExp(r'\d+').firstMatch(value)?.group(0) ?? value;
+      return l.t('factor.hour', {'hour': hour});
+    case 'day_of_week':
+      return l.t('factor.day', {'day': value});
   }
 
   final words = feature.replaceAll('_', ' ').replaceAll('=', ': ').trim();
   if (words.isEmpty) return feature;
   return words[0].toUpperCase() + words.substring(1);
+}
+
+/// `prefix.value` when the translation table knows the value; otherwise the raw value is shown
+/// rather than the localization key.
+String _localizedValue(AppLocalizations l, String prefix, String value) {
+  final key = '$prefix.$value';
+  final text = l.t(key);
+  return text == key ? value.replaceAll('_', ' ') : text;
+}
+
+/// Place risk from recorded collisions (`GET /areas/{id}`): the "where" half of the answer,
+/// shown next to the conditions-based probability so each place reads differently.
+class _PlaceRiskCard extends StatelessWidget {
+  const _PlaceRiskCard({required this.areaId, this.destName});
+
+  final int areaId;
+  final String? destName;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return FutureBuilder<Area>(
+      future: ServiceLocator.instance.hotspotsRepository.area(areaId),
+      builder: (context, snapshot) {
+        final area = snapshot.data;
+        if (area == null) return const SizedBox.shrink();
+        final index = area.worstRiskIndex;
+        final band = index == null ? null : riskBandForScore(index);
+        return Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(
+            Tokens.s9,
+            Tokens.s8,
+            Tokens.s9,
+            Tokens.s8,
+          ),
+          decoration: BoxDecoration(
+            color: Tokens.surface,
+            borderRadius: BorderRadius.circular(Tokens.r4xl),
+            border: Border.all(color: Tokens.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      l.t('result.place.title'),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Tokens.ink,
+                      ),
+                    ),
+                  ),
+                  if (band != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Tokens.r12,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Tokens.bandTint(band),
+                        borderRadius: BorderRadius.circular(Tokens.rPill),
+                      ),
+                      child: Text(
+                        l.riskBand(band),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: Tokens.bandInk(band),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: Tokens.s5),
+              Text(
+                [
+                  if (area.name.isNotEmpty)
+                    destName == null || destName!.isEmpty
+                        ? area.name
+                        : destName!,
+                  if (index != null)
+                    l.t('result.place.index', {'score': '${index.round()}'}),
+                ].join(' · '),
+                style: const TextStyle(fontSize: 14, color: Tokens.ink),
+              ),
+              if (area.collisions != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  [
+                    l.t('result.place.collisions', {
+                      'count': '${area.collisions}',
+                    }),
+                    if (area.ksiRate != null)
+                      l.t('result.place.ksi', {
+                        'percent': '${(area.ksiRate! * 100).round()}',
+                      }),
+                  ].join(' · '),
+                  style: const TextStyle(fontSize: 13.5, color: Tokens.muted),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------------
