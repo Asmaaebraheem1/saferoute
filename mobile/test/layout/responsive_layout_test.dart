@@ -21,13 +21,15 @@ import 'package:saferoute/core/widgets/design_layout.dart';
 ///   800 × 1280  tablet
 ///   844 × 390   landscape phone
 class DeviceSize {
-  const DeviceSize(this.name, this.width, this.height, {this.topInset = 0, this.bottomInset = 0});
+  const DeviceSize(this.name, this.width, this.height,
+      {this.topInset = 0, this.bottomInset = 0});
   final String name;
   final double width;
   final double height;
   final double topInset;
   final double bottomInset;
 }
+
 const devices = <DeviceSize>[
   DeviceSize('small 320x480', 320, 480, topInset: 20),
   DeviceSize('budget 360x640', 360, 640, topInset: 24),
@@ -51,9 +53,15 @@ Widget probe() {
           children: [
             Container(height: 56, color: const Color(0xFF2B59D9)),
             const SizedBox(height: 12),
-            Container(key: const Key('mid'), height: 300, color: const Color(0xFF30A46C)),
+            Container(
+                key: const Key('mid'),
+                height: 300,
+                color: const Color(0xFF30A46C)),
             const Spacer(),
-            Container(key: const Key('last'), height: 58, color: const Color(0xFFE5484D)),
+            Container(
+                key: const Key('last'),
+                height: 58,
+                color: const Color(0xFFE5484D)),
           ],
         ),
       );
@@ -62,7 +70,8 @@ Widget probe() {
 }
 
 Future<void> pumpOn(
-  WidgetTester tester, DeviceSize device, {
+  WidgetTester tester,
+  DeviceSize device, {
   Widget? child,
   double textScale = 1.0,
 }) async {
@@ -82,8 +91,10 @@ Future<void> pumpOn(
     MediaQuery(
       data: MediaQueryData(
         size: Size(device.width, device.height),
-        padding: EdgeInsets.only(top: device.topInset, bottom: device.bottomInset),
-        viewPadding: EdgeInsets.only(top: device.topInset, bottom: device.bottomInset),
+        padding:
+            EdgeInsets.only(top: device.topInset, bottom: device.bottomInset),
+        viewPadding:
+            EdgeInsets.only(top: device.topInset, bottom: device.bottomInset),
         textScaler: TextScaler.linear(textScale),
       ),
       child: Directionality(
@@ -129,7 +140,8 @@ void main() {
     testWidgets('a narrow device shrinks instead of clipping', (tester) async {
       await pumpOn(tester, const DeviceSize('small 320x480', 320, 480));
       final rendered = tester.getRect(find.byKey(const Key('mid')));
-      final scale = DesignScale.scaleOf(tester.element(find.byKey(const Key('mid'))));
+      final scale =
+          DesignScale.scaleOf(tester.element(find.byKey(const Key('mid'))));
       expect(scale, lessThan(1.0));
       // The probe's 300 design px must be 300 * scale on screen, whether width- or
       // height-limited - never clipped to less.
@@ -139,21 +151,26 @@ void main() {
     testWidgets('a tablet does not stretch the canvas to its full width',
         (tester) async {
       await pumpOn(tester, const DeviceSize('tablet 800x1280', 800, 1280));
-      final scale = DesignScale.scaleOf(tester.element(find.byKey(const Key('mid'))));
+      final scale =
+          DesignScale.scaleOf(tester.element(find.byKey(const Key('mid'))));
       // Capped at kDesignMaxFrameWidth, so the canvas is at most 480 px wide.
-      expect(kDesignWidth * scale, lessThanOrEqualTo(kDesignMaxFrameWidth + 0.5));
+      expect(
+          kDesignWidth * scale, lessThanOrEqualTo(kDesignMaxFrameWidth + 0.5));
     });
   });
 
   group('DesignLayout clears the system insets', () {
-    testWidgets('top gap grows with the notch, in design units', (tester) async {
-      await pumpOn(tester, const DeviceSize('mockup 390x844', 390, 844, topInset: 24));
-      final shallow = DesignLayout.topGap(
-          tester.element(find.byKey(const Key('mid'))));
+    testWidgets('top gap grows with the notch, in design units',
+        (tester) async {
+      await pumpOn(
+          tester, const DeviceSize('mockup 390x844', 390, 844, topInset: 24));
+      final shallow =
+          DesignLayout.topGap(tester.element(find.byKey(const Key('mid'))));
       expect(shallow, closeTo(DesignLayout.topInset, 0.6),
           reason: 'a 24 px inset is what the mockup 54 already assumes');
 
-      await pumpOn(tester, const DeviceSize('pro max 430x932', 430, 932, topInset: 47));
+      await pumpOn(
+          tester, const DeviceSize('pro max 430x932', 430, 932, topInset: 47));
       final deep =
           DesignLayout.topGap(tester.element(find.byKey(const Key('mid'))));
       expect(deep, greaterThan(DesignLayout.topInset),
@@ -161,9 +178,10 @@ void main() {
     });
 
     testWidgets('bottom gap clears the gesture bar', (tester) async {
-      await pumpOn(tester, const DeviceSize('mockup 390x844', 390, 844, bottomInset: 34));
-      final gap = DesignLayout.bottomGap(
-          tester.element(find.byKey(const Key('mid'))));
+      await pumpOn(tester,
+          const DeviceSize('mockup 390x844', 390, 844, bottomInset: 34));
+      final gap =
+          DesignLayout.bottomGap(tester.element(find.byKey(const Key('mid'))));
       expect(gap, greaterThan(28));
     });
 
@@ -176,7 +194,8 @@ void main() {
 
   group('text scaling cannot break the fixed measurements', () {
     for (final scale in [1.0, 1.3, 2.0]) {
-      testWidgets('OS text scale $scale stays inside the frame', (tester) async {
+      testWidgets('OS text scale $scale stays inside the frame',
+          (tester) async {
         await pumpOn(tester, const DeviceSize('common 360x800', 360, 800),
             textScale: scale);
         expect(tester.takeException(), isNull);

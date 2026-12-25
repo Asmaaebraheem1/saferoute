@@ -91,16 +91,19 @@ Widget dBox({
   final extraHeight = pad.vertical + _borderWidth(border, horizontal: false);
 
   Widget box = child ?? const SizedBox.shrink();
-  if (alignment != null || width != null || height != null || minHeight != null) {
+  if (alignment != null ||
+      width != null ||
+      height != null ||
+      minHeight != null) {
     box = Align(alignment: alignment ?? Alignment.topLeft, child: box);
   }
 
   // CSS width/height are the border box: subtract padding + border from the content.
   final sizedWidth = width == null ? null : math.max(0.0, width - extraWidth);
-  final sizedHeight = height == null ? null : math.max(0.0, height - extraHeight);
-  final sizedMin = minHeight == null
-      ? null
-      : math.max(0.0, minHeight - extraHeight);
+  final sizedHeight =
+      height == null ? null : math.max(0.0, height - extraHeight);
+  final sizedMin =
+      minHeight == null ? null : math.max(0.0, minHeight - extraHeight);
   if (sizedWidth != null || sizedHeight != null || sizedMin != null) {
     box = ConstrainedBox(
       constraints: BoxConstraints(
@@ -131,7 +134,9 @@ Widget dBox({
               boxShadow: shadow,
             )
           : null;
-  if (decoration != null) box = DecoratedBox(decoration: decoration, child: box);
+  if (decoration != null) {
+    box = DecoratedBox(decoration: decoration, child: box);
+  }
 
   if (maxWidth != null) {
     box = ConstrainedBox(
@@ -140,7 +145,9 @@ Widget dBox({
     );
   }
 
-  if (margin != null) box = Padding(padding: margin, child: box);
+  if (margin != null) {
+    box = Padding(padding: margin, child: box);
+  }
   if (opacity != 1) box = Opacity(opacity: opacity, child: box);
 
   return KeyedSubtree(key: key, child: box);
@@ -360,7 +367,10 @@ Widget dStack({
       key: key,
       width: width,
       height: height,
-      child: Stack(alignment: alignment, clipBehavior: clipBehaviour, children: children),
+      child: Stack(
+          alignment: alignment,
+          clipBehavior: clipBehaviour,
+          children: children),
     );
 
 /// An absolutely positioned child (`position:absolute` + `top/left/right/bottom`).
@@ -585,8 +595,9 @@ class DesignCanvas extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width =
-            constraints.maxWidth.isFinite ? constraints.maxWidth : DesignKit.canvasWidth;
+        final width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : DesignKit.canvasWidth;
         final available =
             constraints.maxHeight.isFinite ? constraints.maxHeight : height;
         final scale = width / DesignKit.canvasWidth;
@@ -596,7 +607,8 @@ class DesignCanvas extends StatelessWidget {
             width: width,
             height: available,
             child: ColoredBox(
-              color: background == null ? Colors.transparent : Color(background!),
+              color:
+                  background == null ? Colors.transparent : Color(background!),
               child: Transform.scale(
                 scale: scale,
                 alignment: Alignment.topLeft,

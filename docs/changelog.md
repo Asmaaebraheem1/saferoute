@@ -4,6 +4,11 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **ci**: the backend and mobile workflows now pass again. Backend lint fixed two pre-existing
+  findings in `app/modules/predict/weather.py` (line length, `isinstance(wind, int | float)`) and
+  `black` was applied; the mobile workflow no longer runs `flutter gen-l10n` (the app uses the
+  hand-written `AppLocalizations` delegate, so the step always failed before reaching the tests),
+  and `dart format` was applied to `lib` and `test` so the format gate is clean.
 - **fix(trips)**: the trip screens now ask where the trip starts and score the trip's own
   conditions, not only the history of the road. Two bugs fell out of user review: the check screen
   had no origin field (it silently used the profile area, shown as "My location"), and every

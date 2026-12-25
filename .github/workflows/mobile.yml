@@ -40,9 +40,6 @@ jobs:
       - name: Dependencies
         run: flutter pub get
 
-      - name: Localization
-        run: flutter gen-l10n
-
       - name: Format check
         run: dart format --output=none --set-exit-if-changed lib test
 

@@ -102,7 +102,8 @@ void main() {
         panels.first,
         RepaintBoundary(key: key, child: entry.value()),
       );
-      final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
       await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 2);
         final data = await image.toByteData(format: ui.ImageByteFormat.png);
@@ -119,8 +120,10 @@ Future<void> pumpPanel(WidgetTester tester, Panel panel, Widget screen) async {
   tester.view.devicePixelRatio = panel.dpr;
   tester.view.physicalSize = ui.Size(panel.physicalWidth, panel.physicalHeight);
   // A tall modern phone: ~38 logical px status bar, ~27 px gesture bar.
-  tester.view.padding = FakeViewPadding(top: 38 * panel.dpr, bottom: 27 * panel.dpr);
-  tester.view.viewPadding = FakeViewPadding(top: 38 * panel.dpr, bottom: 27 * panel.dpr);
+  tester.view.padding =
+      FakeViewPadding(top: 38 * panel.dpr, bottom: 27 * panel.dpr);
+  tester.view.viewPadding =
+      FakeViewPadding(top: 38 * panel.dpr, bottom: 27 * panel.dpr);
   addTearDown(tester.view.reset);
 
   final locator = ServiceLocator.instance;
