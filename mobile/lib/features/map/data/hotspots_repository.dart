@@ -76,8 +76,11 @@ class HotspotsRepository {
     return Area.fromJson((data as Map).cast<String, dynamic>());
   }
 
-  Future<AreaComparison> compare(int a, int b) async {
-    final data = await api.get('/areas/compare', query: {'a': a, 'b': b});
+  Future<AreaComparison> compare(int a, int b, {String? mode}) async {
+    final data = await api.get(
+      '/areas/compare',
+      query: {'a': a, 'b': b, if (mode != null) 'mode': mode},
+    );
     return AreaComparison.fromJson((data as Map).cast<String, dynamic>());
   }
 }

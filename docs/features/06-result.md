@@ -9,21 +9,35 @@ words, one actionable tip, and an optional natural-language explanation.
 
 | Screen | Elements |
 |---|---|
-| `ResultPage` | band circle (safe/caution/danger) for the trip's current conditions, KSI %, top-3 reason rows, destination place-risk card (risk index, recorded collisions, KSI rate from `/areas/{id}`), one tip, best-time link, model version footnote |
+| `ResultPage` | band circle (safe/caution/danger), KSI %, top-3 reason rows, destination place-risk card (risk index, recorded collisions, KSI rate, night/rain rates, danger spots from `/areas/{id}`), one tip, best-time link, model version footnote |
 
 Rules: validation errors appear under the field, never as a toast; empty/loading/error states are
-explicit; every string is an ARB key. The band and percentage answer "how risky is this trip now"
-(hour, mode, weather); the place card answers "how dangerous is this destination" from recorded
-collisions. Factor rows are localized per tag family (`factor.transport`, `factor.road`,
-`factor.light`, `factor.surface`, `factor.weather`, `factor.speed`, `factor.age`, `factor.hour`,
-`factor.day`) so raw feature tags never appear on the AR screen.
+explicit; every string is an ARB key.
+
+Score: `/predict` keeps its contract (no place feature) and answers the trip's current conditions
+(hour, mode, weather). The hero number is the **blended** score used on this screen:
+
+```
+blended = round(0.6 * place_risk + 0.4 * conditions_risk)
+place_risk      = destination area's `worst_risk_index` (0-100) from `GET /areas/{id}`
+conditions_risk = `prediction.risk_score` (0-100)
+band            = safe < 35 <= caution < 65 <= danger
+```
+
+When the destination area is known the hero note reads "Combined: 60% place risk + 40% trip
+conditions" and the "why" rows list place reasons (risk index, KSI share) plus the top model
+factor; without an area (deep link) it falls back to the conditions-only score and note. Factor
+rows are localized per tag family (`factor.transport`, `factor.road`, `factor.light`,
+`factor.surface`, `factor.weather`, `factor.speed`, `factor.age`, `factor.hour`, `factor.day`) so
+raw feature tags never appear on the AR screen.
 
 ## Screen logic (BLoC)
 
 `ResultBloc`
 - Events: `ResultStarted(prediction)`, `ExplanationRequested(locale)`, `BestTimeTapped`
 - States: `ResultReady(prediction)`, `ExplanationLoading`, `ExplanationReady(text, fallback)`, `ExplanationFailure`
-- The number is rendered from the prediction payload only; explanation text never replaces it
+- The hero number is rendered from the payload + the destination area only; explanation text never
+  replaces it
 
 ## Backend logic
 

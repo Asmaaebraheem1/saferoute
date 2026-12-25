@@ -1,4 +1,5 @@
 import '../network/api_client.dart';
+import '../state/last_route.dart';
 import '../storage/app_database.dart';
 import '../storage/preferences.dart';
 import '../../features/alerts/data/alerts_repository.dart';
@@ -25,6 +26,9 @@ class ServiceLocator {
   late SavedRepository savedRepository;
   late AlertsRepository alertsRepository;
   late ReportsRepository reportsRepository;
+
+  /// The most recent planned route, drawn by the map's "show route" button.
+  final LastRouteStore lastRoute = LastRouteStore();
 
   bool _initialised = false;
 

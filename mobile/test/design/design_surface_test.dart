@@ -148,6 +148,14 @@ const _station = Area(
   lng: -2.2275,
   collisions: 34,
   ksiRate: 0.26,
+  nightCollisions: 14,
+  nightKsiRate: 0.36,
+  rainCollisions: 9,
+  rainKsiRate: 0.31,
+  dangerousCells: 7,
+  mode: 'car',
+  modeCollisions: 21,
+  modeKsiRate: 0.24,
   worstRiskIndex: 71,
 );
 
@@ -160,6 +168,14 @@ const _camden = Area(
   lng: -2.2400,
   collisions: 21,
   ksiRate: 0.19,
+  nightCollisions: 10,
+  nightKsiRate: 0.28,
+  rainCollisions: 6,
+  rainKsiRate: 0.22,
+  dangerousCells: 4,
+  mode: 'car',
+  modeCollisions: 15,
+  modeKsiRate: 0.20,
   worstRiskIndex: 44,
 );
 
@@ -208,9 +224,9 @@ const _plan = TripPlan(
       durationMin: 19,
       hotspots: ['53.4750:-2.2275'],
       geometry: [
-        [53.4808, -2.2426],
-        [53.4750, -2.2275],
-        [53.4700, -2.2300],
+        [-2.2426, 53.4808],
+        [-2.2275, 53.4750],
+        [-2.2300, 53.4700],
       ],
     ),
     RouteOption(
@@ -221,8 +237,8 @@ const _plan = TripPlan(
       durationMin: 14,
       hotspots: ['53.4750:-2.2275', '53.4700:-2.2400'],
       geometry: [
-        [53.4808, -2.2426],
-        [53.4700, -2.2400],
+        [-2.2426, 53.4808],
+        [-2.2400, 53.4700],
       ],
     ),
     RouteOption(
@@ -233,8 +249,8 @@ const _plan = TripPlan(
       durationMin: 24,
       hotspots: ['53.4700:-2.2400'],
       geometry: [
-        [53.4808, -2.2426],
-        [53.4650, -2.2350],
+        [-2.2426, 53.4808],
+        [-2.2350, 53.4650],
       ],
     ),
   ],
@@ -295,8 +311,8 @@ const _summaryRoute = RouteOption(
   durationMin: 24,
   hotspots: ['53.4750:-2.2275', '53.4700:-2.2400'],
   geometry: [
-    [53.4808, -2.2426],
-    [53.4650, -2.2350],
+    [-2.2426, 53.4808],
+    [-2.2350, 53.4650],
   ],
 );
 
@@ -569,7 +585,8 @@ void main() {
     when(() => hotspots.areas(query: any(named: 'query')))
         .thenAnswer((_) async => _areasForScreen());
     when(() => hotspots.area(any())).thenAnswer((_) async => _station);
-    when(() => hotspots.compare(any(), any())).thenAnswer(
+    when(() => hotspots.compare(any(), any(), mode: any(named: 'mode')))
+        .thenAnswer(
       (_) async => const AreaComparison(
         a: _station,
         b: _camden,

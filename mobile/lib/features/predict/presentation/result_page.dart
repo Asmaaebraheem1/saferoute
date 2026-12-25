@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/design_layout.dart';
 import '../../../core/utils/risk.dart';
@@ -53,7 +54,11 @@ class _DesignIcon extends StatelessWidget {
 }
 
 /// Port of `design/en/Result.html` — risk hero, "why" card, safer-time tip.
-class ResultPage extends StatelessWidget {
+///
+/// The hero number blends the destination's recorded place risk (its worst cell's index)
+/// with the trip-conditions model score: `0.6 * place + 0.4 * conditions`. `/predict` itself
+/// keeps its contract (no place feature) — the blend is this screen's presentation.
+class ResultPage extends StatefulWidget {
   const ResultPage({
     super.key,
     required this.plan,
@@ -80,27 +85,54 @@ class ResultPage extends StatelessWidget {
   final int? destAreaId;
 
   @override
+  State<ResultPage> createState() => _ResultPageState();
+}
+
+class _ResultPageState extends State<ResultPage> {
+  Area? _area;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadArea();
+  }
+
+  /// The destination's recorded-collision stats (`GET /areas/{id}`), used both by the
+  /// place card and to blend place risk into the hero score.
+  Future<void> _loadArea() async {
+    final id = widget.destAreaId;
+    if (id == null) return;
+    try {
+      final area = await ServiceLocator.instance.hotspotsRepository.area(id);
+      if (mounted) setState(() => _area = area);
+    } on ApiException {
+      // The page still works from the plan when the area lookup fails.
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final w = widget;
     return BlocProvider(
       create: (_) {
         final bloc = PredictBloc(ServiceLocator.instance.predictRepository);
         // The prediction is about the destination; when the caller could not hand one over
         // (deep link, restored plan) fall back to the end point of the planned route so the
         // "why" card is never empty.
-        final end = plan.safest.geometry.isNotEmpty
-            ? plan.safest.geometry.last
+        final end = w.plan.safest.geometry.isNotEmpty
+            ? w.plan.safest.geometry.last
             : const <double>[];
-        final lat = destLat ?? (end.length > 1 ? end[1] : null);
-        final lng = destLng ?? (end.length > 1 ? end[0] : null);
+        final lat = w.destLat ?? (end.length > 1 ? end[1] : null);
+        final lng = w.destLng ?? (end.length > 1 ? end[0] : null);
         if (lat != null && lng != null) {
           bloc.add(
             PredictRequested(
               lat: lat,
               lng: lng,
-              hour: hour,
-              dayOfWeek: dayOfWeek,
-              month: month,
-              transportMode: mode,
+              hour: w.hour,
+              dayOfWeek: w.dayOfWeek,
+              month: w.month,
+              transportMode: w.mode,
               ageBand: ServiceLocator.instance.preferences.ageBand,
             ),
           );
@@ -108,15 +140,16 @@ class ResultPage extends StatelessWidget {
         return bloc;
       },
       child: _ResultView(
-        plan: plan,
-        hour: hour,
-        dayOfWeek: dayOfWeek,
-        mode: mode,
-        destLat: destLat,
-        destLng: destLng,
-        destName: destName,
-        originName: originName,
-        destAreaId: destAreaId,
+        plan: w.plan,
+        hour: w.hour,
+        dayOfWeek: w.dayOfWeek,
+        mode: w.mode,
+        destLat: w.destLat,
+        destLng: w.destLng,
+        destName: w.destName,
+        originName: w.originName,
+        destAreaId: w.destAreaId,
+        area: _area,
       ),
     );
   }
@@ -133,6 +166,7 @@ class _ResultView extends StatelessWidget {
     this.destLng,
     this.originName,
     this.destAreaId,
+    this.area,
   });
 
   final TripPlan plan;
@@ -144,6 +178,7 @@ class _ResultView extends StatelessWidget {
   final double? destLng;
   final String? originName;
   final int? destAreaId;
+  final Area? area;
 
   @override
   Widget build(BuildContext context) {
@@ -175,11 +210,33 @@ class _ResultView extends StatelessWidget {
               child: BlocBuilder<PredictBloc, PredictState>(
                 builder: (context, state) {
                   final prediction = state.prediction;
-                  final band = prediction?.riskBand ?? route.riskBand;
-                  final score = prediction?.riskScore ?? route.riskScore;
-                  final probability =
-                      prediction?.probability ?? (score / 100).clamp(0.0, 1.0);
+                  final modelScore = prediction?.riskScore ?? route.riskScore;
+                  final placeScore = area?.worstRiskIndex;
+                  final blended = placeScore != null;
+                  final score = blended
+                      ? 0.6 * placeScore + 0.4 * modelScore
+                      : modelScore;
+                  final band = blended
+                      ? riskBandForScore(score)
+                      : (prediction?.riskBand ?? route.riskBand);
+                  final probability = blended
+                      ? (score / 100).clamp(0.0, 1.0)
+                      : (prediction?.probability ??
+                          (score / 100).clamp(0.0, 1.0));
                   final factors = prediction?.factors ?? const [];
+                  final reasons = <String>[
+                    if (placeScore != null)
+                      l.t('result.reason.place.index', {
+                        'score': '${placeScore.round()}',
+                      }),
+                    if (area?.ksiRate != null)
+                      l.t('result.reason.place.ksi', {
+                        'percent': '${(area!.ksiRate! * 100).round()}%',
+                      }),
+                    ...factors
+                        .take(blended ? 1 : 2)
+                        .map((factor) => _reasonLabel(l, factor.feature)),
+                  ].take(3).toList();
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -247,7 +304,9 @@ class _ResultView extends StatelessWidget {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                l.t('result.conditions.note'),
+                                l.t(blended
+                                    ? 'result.blended.note'
+                                    : 'result.conditions.note'),
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontSize: 12.5,
@@ -273,18 +332,14 @@ class _ResultView extends StatelessWidget {
                                         ),
                                 busy: state.explaining,
                                 aiText: state.aiText,
-                                reasons: factors
-                                    .take(2)
-                                    .map((factor) =>
-                                        _reasonLabel(l, factor.feature))
-                                    .toList(),
+                                reasons: reasons,
                               ),
                               const SizedBox(height: Tokens.s9),
 
                               // ---- place risk (recorded collisions) --------
-                              if (destAreaId != null) ...[
+                              if (destAreaId != null && area != null) ...[
                                 _PlaceRiskCard(
-                                  areaId: destAreaId!,
+                                  area: area!,
                                   destName: destName,
                                 ),
                                 const SizedBox(height: Tokens.s9),
@@ -401,100 +456,110 @@ String _localizedValue(AppLocalizations l, String prefix, String value) {
 /// Place risk from recorded collisions (`GET /areas/{id}`): the "where" half of the answer,
 /// shown next to the conditions-based probability so each place reads differently.
 class _PlaceRiskCard extends StatelessWidget {
-  const _PlaceRiskCard({required this.areaId, this.destName});
+  const _PlaceRiskCard({required this.area, this.destName});
 
-  final int areaId;
+  final Area area;
   final String? destName;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return FutureBuilder<Area>(
-      future: ServiceLocator.instance.hotspotsRepository.area(areaId),
-      builder: (context, snapshot) {
-        final area = snapshot.data;
-        if (area == null) return const SizedBox.shrink();
-        final index = area.worstRiskIndex;
-        final band = index == null ? null : riskBandForScore(index);
-        return Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            Tokens.s9,
-            Tokens.s8,
-            Tokens.s9,
-            Tokens.s8,
-          ),
-          decoration: BoxDecoration(
-            color: Tokens.surface,
-            borderRadius: BorderRadius.circular(Tokens.r4xl),
-            border: Border.all(color: Tokens.line),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    final index = area.worstRiskIndex;
+    final band = index == null ? null : riskBandForScore(index);
+    final extra = <String>[
+      if (area.dangerousCells != null)
+        l.t('result.place.spots', {'count': '${area.dangerousCells}'}),
+      if (area.nightKsiRate != null)
+        l.t('result.place.night', {
+          'percent': '${(area.nightKsiRate! * 100).round()}',
+        }),
+      if (area.rainKsiRate != null)
+        l.t('result.place.rain', {
+          'percent': '${(area.rainKsiRate! * 100).round()}',
+        }),
+    ];
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(
+        Tokens.s9,
+        Tokens.s8,
+        Tokens.s9,
+        Tokens.s8,
+      ),
+      decoration: BoxDecoration(
+        color: Tokens.surface,
+        borderRadius: BorderRadius.circular(Tokens.r4xl),
+        border: Border.all(color: Tokens.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l.t('result.place.title'),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Tokens.ink,
-                      ),
+              Expanded(
+                child: Text(
+                  l.t('result.place.title'),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Tokens.ink,
+                  ),
+                ),
+              ),
+              if (band != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: Tokens.r12,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Tokens.bandTint(band),
+                    borderRadius: BorderRadius.circular(Tokens.rPill),
+                  ),
+                  child: Text(
+                    l.riskBand(band),
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: Tokens.bandInk(band),
                     ),
                   ),
-                  if (band != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Tokens.r12,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Tokens.bandTint(band),
-                        borderRadius: BorderRadius.circular(Tokens.rPill),
-                      ),
-                      child: Text(
-                        l.riskBand(band),
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: Tokens.bandInk(band),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: Tokens.s5),
-              Text(
-                [
-                  if (area.name.isNotEmpty)
-                    destName == null || destName!.isEmpty
-                        ? area.name
-                        : destName!,
-                  if (index != null)
-                    l.t('result.place.index', {'score': '${index.round()}'}),
-                ].join(' · '),
-                style: const TextStyle(fontSize: 14, color: Tokens.ink),
-              ),
-              if (area.collisions != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  [
-                    l.t('result.place.collisions', {
-                      'count': '${area.collisions}',
-                    }),
-                    if (area.ksiRate != null)
-                      l.t('result.place.ksi', {
-                        'percent': '${(area.ksiRate! * 100).round()}',
-                      }),
-                  ].join(' · '),
-                  style: const TextStyle(fontSize: 13.5, color: Tokens.muted),
                 ),
-              ],
             ],
           ),
-        );
-      },
+          const SizedBox(height: Tokens.s5),
+          Text(
+            [
+              if (area.name.isNotEmpty)
+                destName == null || destName!.isEmpty ? area.name : destName!,
+              if (index != null)
+                l.t('result.place.index', {'score': '${index.round()}'}),
+            ].join(' · '),
+            style: const TextStyle(fontSize: 14, color: Tokens.ink),
+          ),
+          if (area.collisions != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              [
+                l.t('result.place.collisions', {
+                  'count': '${area.collisions}',
+                }),
+                if (area.ksiRate != null)
+                  l.t('result.place.ksi', {
+                    'percent': '${(area.ksiRate! * 100).round()}',
+                  }),
+              ].join(' · '),
+              style: const TextStyle(fontSize: 13.5, color: Tokens.muted),
+            ),
+          ],
+          if (extra.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              extra.join(' · '),
+              style: const TextStyle(fontSize: 13, color: Tokens.muted),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

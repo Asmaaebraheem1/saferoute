@@ -1,13 +1,14 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/design_layout.dart';
+import '../../../core/widgets/risk_map.dart';
 import '../../trips/domain/trip.dart';
 
 /// The mockups leave `line-height` at `normal`, i.e. the font's own metrics: 1.21 for Inter
@@ -22,6 +23,42 @@ const double _sosTop = 262;
 
 /// How far the banner's 32 px shadow reaches below its edge (the mockup's falloff).
 const double _bannerShadowHeight = 42;
+
+/// The point [fraction] (0..1) of the way along a GeoJSON `[lng, lat]` line.
+MapPoint? _pointAlong(List<List<double>> geometry, double fraction) {
+  final points = [
+    for (final p in geometry)
+      if (p.length > 1) MapPoint(p[1], p[0]),
+  ];
+  if (points.isEmpty) return null;
+  if (points.length == 1) return points.first;
+  final t = fraction.clamp(0.0, 1.0);
+  // Simple Euclidean lengths are plenty for a position dot on a map.
+  final lengths = <double>[];
+  var total = 0.0;
+  for (var i = 1; i < points.length; i++) {
+    final dLat = points[i].lat - points[i - 1].lat;
+    final dLng = points[i].lng - points[i - 1].lng;
+    final squared = dLat * dLat + dLng * dLng;
+    final d = squared <= 0 ? 0.0 : math.sqrt(squared);
+    lengths.add(d);
+    total += d;
+  }
+  if (total <= 0) return points.first;
+  var remaining = total * t;
+  for (var i = 1; i < points.length; i++) {
+    final segment = lengths[i - 1];
+    if (remaining <= segment || i == points.length - 1) {
+      final ratio = segment <= 0 ? 0.0 : (remaining / segment).clamp(0.0, 1.0);
+      return MapPoint(
+        points[i - 1].lat + (points[i].lat - points[i - 1].lat) * ratio,
+        points[i - 1].lng + (points[i].lng - points[i - 1].lng) * ratio,
+      );
+    }
+    remaining -= segment;
+  }
+  return points.last;
+}
 
 /// `9:52 pm` / `9:52 م` — the mockup prints hour *and* minutes; `formatHour` only knows the
 /// hour and upper-cases the suffix, which is a pixel and a wording difference.
@@ -115,12 +152,27 @@ class _DrivePageState extends State<DrivePage> {
         child: Stack(
           children: [
             // ---- map ----------------------------------------------------
-            // The mockup's own vector art: it already carries the streets, the risk glows,
-            // the danger pin, the route line and the position arrow, so the page draws it as
-            // is instead of projecting the live geometry into a second, differently shaped
-            // route on top of it.
+            // Real street map fitted to the route, with the chosen geometry drawn and the
+            // position dot advancing along it as the drive progresses.
             Positioned.fill(
-              child: SvgPicture.asset('assets/map/drive.svg', fit: BoxFit.fill),
+              child: RiskMap(
+                cells: const [],
+                lines: [
+                  if (route.geometry.isNotEmpty)
+                    MapLine(points: route.geometry, width: 6),
+                ],
+                userPoint: route.durationMin > 0
+                    ? _pointAlong(
+                        route.geometry,
+                        elapsed.inSeconds / (route.durationMin * 60),
+                      )
+                    : _pointAlong(route.geometry, 0),
+                interactive: false,
+                fitKey: route.label,
+                padding: const EdgeInsets.all(64),
+                maxZoom: 16,
+                attributionBottom: 320,
+              ),
             ),
 
             // ---- danger banner --------------------------------------------

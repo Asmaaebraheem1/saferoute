@@ -17,6 +17,9 @@ class Preferences {
   static const _kAge = 'profile.age_band';
   static const _kLocale = 'settings.locale';
   static const _kOnboarded = 'settings.onboarded';
+  static const _kFilterMode = 'map.filter_mode';
+  static const _kFilterWhen = 'map.filter_when';
+  static const _kFilterSerious = 'map.filter_serious';
 
   static Future<Preferences> create() async {
     return Preferences(await SharedPreferences.getInstance());
@@ -31,6 +34,11 @@ class Preferences {
   String get transportMode => _prefs.getString(_kMode) ?? 'car';
   String get ageBand => _prefs.getString(_kAge) ?? '25-34';
   bool get onboardingDone => _prefs.getBool(_kOnboarded) ?? false;
+
+  /// Map filter choices, persisted so "Apply" survives a restart and is read by the map.
+  String get filterMode => _prefs.getString(_kFilterMode) ?? transportMode;
+  String get filterWhen => _prefs.getString(_kFilterWhen) ?? 'any';
+  bool get filterSerious => _prefs.getBool(_kFilterSerious) ?? false;
 
   bool get isLoggedIn => accessToken != null && refreshToken != null;
 
@@ -77,6 +85,22 @@ class Preferences {
   }) async {
     await _prefs.setString(_kMode, transportMode);
     await _prefs.setString(_kAge, ageBand);
+  }
+
+  Future<void> saveFilter({
+    required String mode,
+    required String when,
+    required bool serious,
+  }) async {
+    await _prefs.setString(_kFilterMode, mode);
+    await _prefs.setString(_kFilterWhen, when);
+    await _prefs.setBool(_kFilterSerious, serious);
+  }
+
+  Future<void> clearFilter() async {
+    await _prefs.remove(_kFilterMode);
+    await _prefs.remove(_kFilterWhen);
+    await _prefs.remove(_kFilterSerious);
   }
 
   Future<void> clearTokens() async {

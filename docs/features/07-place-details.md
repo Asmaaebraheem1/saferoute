@@ -8,7 +8,7 @@ Tapping a cell must answer: how dangerous, when, who gets hurt, and what to do a
 
 | Screen | Elements |
 |---|---|
-| `PlaceDetailsPage` | risk index + band, collisions/KSI counts, worst hour/day, top conditions, victim mix, trend, alert-me-here, check-a-trip-here |
+| `PlaceDetailsPage` | real street map header centred on the cell/area (`RiskMap`, zoom 14, the cell and nearby cells marked), risk index + band, collisions/KSI counts, worst hour/day, top conditions, victim mix, trend, alert-me-here, check-a-trip-here |
 
 Rules: validation errors appear under the field, never as a toast; empty/loading/error states are
 explicit; every string is an ARB key.

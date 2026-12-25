@@ -3,6 +3,7 @@ import 'package:saferoute/features/alerts/domain/alert.dart';
 import 'package:saferoute/features/auth/domain/user.dart';
 import 'package:saferoute/features/map/domain/area.dart';
 import 'package:saferoute/features/map/domain/hotspot.dart';
+import 'package:saferoute/features/map/domain/map_filter.dart';
 import 'package:saferoute/features/predict/domain/prediction.dart';
 import 'package:saferoute/features/reports/domain/weekly_report.dart';
 import 'package:saferoute/features/trips/domain/trip.dart';
@@ -316,5 +317,115 @@ void main() {
     });
     expect(alert.isRead, isFalse);
     expect(alert.kind, 'weather');
+  });
+
+  group('area stats', () {
+    test('reads the compare stats block', () {
+      final area = Area.fromJson({
+        'id': 1,
+        'code': 'london-camden',
+        'name': 'Camden',
+        'region': 'London',
+        'lat': 51.5,
+        'lng': -0.14,
+        'stats': {
+          'collisions': 164,
+          'ksi_rate': 0.36,
+          'night_collisions': 81,
+          'night_ksi_rate': 0.42,
+          'rain_collisions': 58,
+          'rain_ksi_rate': 0.39,
+          'dangerous_cells': 23,
+          'mode': 'car',
+          'mode_collisions': 101,
+          'mode_ksi_rate': 0.31,
+          'worst_risk_index': 94.0,
+        },
+      });
+      expect(area.collisions, 164);
+      expect(area.nightKsiRate, 0.42);
+      expect(area.rainCollisions, 58);
+      expect(area.dangerousCells, 23);
+      expect(area.mode, 'car');
+      expect(area.modeKsiRate, 0.31);
+    });
+
+    test('comparison carries the verdict basis and mode', () {
+      final comparison = AreaComparison.fromJson({
+        'a': {
+          'id': 1,
+          'name': 'A',
+          'stats': {'collisions': 10}
+        },
+        'b': {
+          'id': 2,
+          'name': 'B',
+          'stats': {'collisions': 20}
+        },
+        'verdict': {
+          'safer': 'a',
+          'difference': 0.12,
+          'basis': 'mode_ksi_rate',
+          'mode': 'walking',
+        },
+      });
+      expect(comparison.safer, 'a');
+      expect(comparison.basis, 'mode_ksi_rate');
+      expect(comparison.mode, 'walking');
+      expect(comparison.a.collisions, 10);
+    });
+  });
+
+  group('map filter', () {
+    const danger = HotspotCell(
+      cellId: 'a',
+      year: 2025,
+      lat: 51.5,
+      lng: -0.1,
+      riskIndex: 80,
+      riskBand: 'danger',
+      collisions: 20,
+      ksi: 8,
+      topHour: 22,
+      topCondition: 'wet road',
+    );
+    const mild = HotspotCell(
+      cellId: 'b',
+      year: 2025,
+      lat: 51.6,
+      lng: -0.2,
+      riskIndex: 30,
+      riskBand: 'safe',
+      collisions: 4,
+      ksi: 0,
+      topHour: 10,
+      topCondition: 'clear weather',
+    );
+
+    test('default filter keeps everything and is inactive', () {
+      const filter = MapFilter();
+      expect(filter.isActive, isFalse);
+      expect(filter.matches(danger), isTrue);
+      expect(filter.matches(mild), isTrue);
+    });
+
+    test('serious only keeps cells with KSI casualties', () {
+      const filter = MapFilter(serious: true);
+      expect(filter.isActive, isTrue);
+      expect(filter.matches(danger), isTrue);
+      expect(filter.matches(mild), isFalse);
+    });
+
+    test('night keeps cells whose peak hour is at night', () {
+      const filter = MapFilter(when: 'night');
+      expect(filter.matches(danger), isTrue);
+      expect(filter.matches(mild), isFalse);
+    });
+
+    test('rain keeps cells whose top condition is wet or poor', () {
+      const filter = MapFilter(when: 'rain');
+      expect(filter.matches(danger), isTrue);
+      expect(filter.matches(mild), isFalse);
+    });
   });
 }

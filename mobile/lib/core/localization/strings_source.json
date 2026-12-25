@@ -767,6 +767,10 @@
     "en": "Filter",
     "ar": "تصفية"
   },
+  "home.hide.route": {
+    "en": "Hide route",
+    "ar": "إخفاء الطريق"
+  },
   "home.layer.radius": {
     "en": "Search radius",
     "ar": "نطاق البحث"
@@ -822,6 +826,10 @@
   "home.search.hint": {
     "en": "Search a street, area or postcode",
     "ar": "ابحث عن شارع أو منطقة أو رمز بريدي"
+  },
+  "home.show.route": {
+    "en": "Show route",
+    "ar": "اعرض الطريق"
   },
   "home.status.loading": {
     "en": "Loading the map…",
@@ -1255,6 +1263,10 @@
     "en": "Alternative",
     "ar": "بديل"
   },
+  "result.blended.note": {
+    "en": "Combined: 60% place risk + 40% trip conditions",
+    "ar": "مدمج: 60% خطر المكان + 40% ظروف الرحلة"
+  },
   "result.compare.time": {
     "en": "Best time instead",
     "ar": "أفضل وقت بديل"
@@ -1315,6 +1327,18 @@
     "en": "{percent}% serious or fatal",
     "ar": "{percent}% إصابات خطيرة أو وفيات"
   },
+  "result.place.night": {
+    "en": "at night {percent}%",
+    "ar": "ليلاً {percent}%"
+  },
+  "result.place.rain": {
+    "en": "in rain {percent}%",
+    "ar": "عند المطر {percent}%"
+  },
+  "result.place.spots": {
+    "en": "{count} danger spots",
+    "ar": "{count} أماكن خطيرة"
+  },
   "result.place.title": {
     "en": "Place risk · recorded collisions",
     "ar": "خطر المكان · من الحوادث السابقة"
@@ -1322,6 +1346,14 @@
   "result.reason.dark": {
     "en": "It will be dark, with no street lights",
     "ar": "الطريق سيكون مظلماً بلا إنارة"
+  },
+  "result.reason.place.index": {
+    "en": "Place risk index {score}/100",
+    "ar": "مؤشر خطورة المكان {score} من 100"
+  },
+  "result.reason.place.ksi": {
+    "en": "{percent} of its collisions are serious or fatal",
+    "ar": "{percent} من حوادثه إصابات خطيرة أو وفيات"
   },
   "result.reason.speed": {
     "en": "The road has a 60 mph limit",

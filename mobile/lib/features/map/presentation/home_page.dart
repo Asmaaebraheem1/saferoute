@@ -12,29 +12,57 @@ import '../../../core/widgets/design_frame.dart';
 import '../../../core/widgets/risk_map.dart';
 import 'bloc/map_bloc.dart';
 
-/// Home map — a port of `design/rendered/{en/Main.html,ar/Main_ar.html}` at the mockup's own
-/// coordinates: the illustrated city (`assets/map/main.svg`) with the live cells on top, the
-/// search row at `top:54`, the legend/filter row at `top:124`, the locate button at
-/// `bottom:270` and the sheet at `bottom:28`.
+/// Home map — the real OpenStreetMap tiles with the live cells on top, the search row at
+/// `top:54`, the legend/filter row at `top:124`, the show-route + locate buttons and the
+/// sheet at `bottom:28`.
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => MapBloc(ServiceLocator.instance.hotspotsRepository)
-        ..add(const MapStarted()),
+      create: (_) => MapBloc(
+        ServiceLocator.instance.hotspotsRepository,
+        ServiceLocator.instance.preferences,
+      )..add(const MapStarted()),
       child: const _HomeView(),
     );
   }
 }
 
-class _HomeView extends StatelessWidget {
+class _HomeView extends StatefulWidget {
   const _HomeView();
+
+  @override
+  State<_HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<_HomeView> {
+  bool _showRoute = false;
+
+  Future<void> _openFilter() async {
+    await context.push('/filter');
+    if (mounted) {
+      // The filter screen saved its choices; reloading the map applies them.
+      context.read<MapBloc>().add(const MapStarted());
+    }
+  }
+
+  void _toggleRoute() {
+    final route = ServiceLocator.instance.lastRoute.route;
+    if (route == null || route.geometry.isEmpty) {
+      context.push('/check');
+      return;
+    }
+    setState(() => _showRoute = !_showRoute);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final lastRoute = ServiceLocator.instance.lastRoute.route;
+    final hasRoute = lastRoute != null && lastRoute.geometry.isNotEmpty;
+    final routeVisible = _showRoute && hasRoute;
 
     return Scaffold(
       backgroundColor: Tokens.mapBg,
@@ -43,6 +71,9 @@ class _HomeView extends StatelessWidget {
           final focused = state.dangerous.isNotEmpty
               ? state.dangerous.first
               : (state.cells.isNotEmpty ? state.cells.first : null);
+          final lines = routeVisible
+              ? [MapLine(points: lastRoute.geometry, width: 6)]
+              : const <MapLine>[];
 
           return DesignFrame(
             child: Stack(
@@ -50,12 +81,14 @@ class _HomeView extends StatelessWidget {
                 // ---- map ------------------------------------------------------
                 Positioned.fill(
                   child: RiskMap(
-                    // `main.svg` already carries the mockup's `cx=190 cy=440` user dot, so the
-                    // widget's own dot is switched off instead of compositing a second halo.
-                    showUser: false,
                     cells: state.dangerous.isNotEmpty
                         ? state.dangerous
                         : state.cells,
+                    lines: lines,
+                    fitKey:
+                        '${state.filter.props.join(',')}|${state.cells.length}|'
+                        '$routeVisible',
+                    attributionBottom: 300,
                     onCellTap: (cell) {
                       context.read<MapBloc>().add(
                             MapCellSelected(cell.cellId),
@@ -118,7 +151,19 @@ class _HomeView extends StatelessWidget {
                   end: 16,
                   child: _FilterChip(
                     label: l.t('home.filter'),
-                    onTap: () => context.push('/filter'),
+                    onTap: _openFilter,
+                  ),
+                ),
+
+                // ---- show route (`bottom:338; inset-inline-end:16`) ----------
+                PositionedDirectional(
+                  bottom: 338,
+                  end: 16,
+                  child: _RouteButton(
+                    label: l.t(
+                        routeVisible ? 'home.hide.route' : 'home.show.route'),
+                    active: routeVisible,
+                    onTap: _toggleRoute,
                   ),
                 ),
 
@@ -612,6 +657,60 @@ class _FilterChip extends StatelessWidget {
                 colour: Tokens.primary,
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Floating "show route" pill on the map: draws the last planned route over the tiles.
+class _RouteButton extends StatelessWidget {
+  const _RouteButton({
+    required this.label,
+    required this.active,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool active;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: _Shadow(
+          shadow: Tokens.shadowFloat,
+          radius: Tokens.rPill,
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: active ? Tokens.primary : Colors.white,
+              borderRadius: BorderRadius.circular(Tokens.rPill),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _Icons.paint(
+                  _Icons.route,
+                  size: _Icons.routeSize,
+                  stroke: _Icons.routeStroke,
+                  colour: active ? Colors.white : Tokens.primary,
+                ),
+                const SizedBox(width: 8),
+                _Label(
+                  label,
+                  fontSize: 13,
+                  weight: FontWeight.w700,
+                  colour: active ? Colors.white : Tokens.ink,
+                ),
+              ],
+            ),
           ),
         ),
       ),

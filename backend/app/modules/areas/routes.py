@@ -23,6 +23,16 @@ def _locale() -> str:
     return locale if locale in {"en", "ar"} else "en"
 
 
+def _mode() -> str | None:
+    mode = request.args.get("mode")
+    if mode in (None, ""):
+        return None
+    mode = mode.lower()
+    if mode not in services.MODES:
+        raise validation(f"mode must be one of {', '.join(services.MODES)}")
+    return mode
+
+
 @bp.get("", tags=[Tag(name="areas")], summary="List areas")
 def list_areas():
     page, per_page = page_args()
@@ -41,9 +51,9 @@ def compare():
         raise validation("a and b must be area ids") from None
     if a_id == b_id:
         raise validation("pick two different areas")
-    return ok(services.compare_areas(a_id, b_id, _locale()))
+    return ok(services.compare_areas(a_id, b_id, _locale(), _mode()))
 
 
 @bp.get("/<int:area_id>", tags=[Tag(name="areas")], summary="Area detail with stats")
 def area_detail(path: AreaPath):
-    return ok(services.get_area(path.area_id, _locale()))
+    return ok(services.get_area(path.area_id, _locale(), _mode()))

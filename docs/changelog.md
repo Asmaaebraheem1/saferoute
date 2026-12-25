@@ -4,6 +4,34 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **feat(map, result, compare)**: user review found most screens static (same picture and numbers
+  everywhere). Fixed with the approved plan:
+  - The map is now the real OpenStreetMap (`flutter_map` + `latlong2`) instead of the fixed SVG
+    illustration: hotspot cells sit at their real coordinates, route `geometry` is drawn as
+    polylines (route page: selected solid, alternatives dashed; drive page: route + position dot
+    moving with elapsed time), and place details map is centred on the cell. The home map has a
+    "show route" button that draws the last planned route (`ServiceLocator.lastRoute`) or opens
+    the trip check when no route exists. OSM tiles require a data connection; widget tests run
+    tile-free.
+  - Map filter is real: `Preferences.saveFilter` persists mode/when/serious, `MapFilter` filters
+    cells (serious = KSI casualties, night = `top_hour`, rain = wet/poor `top_condition`) and the
+    home map reloads it on return. Transport mode seeds the trip check's default mode (hotspots
+    carry no per-mode split).
+  - Compare page renders the real `/areas/compare` stats: cards show the mode KSI rate and count,
+    rows show danger spots (`dangerous_cells`), night and rain KSI rates/counts, and switching
+    car/walking re-queries the backend. Backend `GET /areas/compare` and `GET /areas/{id}` accept
+    `?mode=car|motorcycle|bicycle|walking` and return `night_*`, `rain_*`, `dangerous_cells`,
+    `mode_*` stats; the verdict uses the mode rate (`basis: "mode_ksi_rate"`).
+  - Result hero blends place risk with trip conditions (`0.6 * area.worst_risk_index + 0.4 *
+    prediction.risk_score`), labelled "Combined: 60% place risk + 40% trip conditions", and the
+    "why" rows add place reasons (risk index, KSI share). The place card also shows danger spots
+    and night/rain KSI rates. `/predict` keeps its no-location contract.
+  - New EN/AR strings (`home.show.route`, `home.hide.route`, `result.blended.note`,
+    `result.reason.place.*`, `result.place.night/rain/spots`), synced to `strings_source.json`.
+  - Tests: backend `test_area_compare_with_mode_uses_mode_rates`, `test_area_detail_accepts_mode`,
+    `test_area_compare_rejects_unknown_mode` + extended compare stats assertions; mobile
+    `MapBloc` filter test, `MapFilter`/area-stats parsing tests, fixture geometry fixed to
+    GeoJSON `[lng, lat]`. Issue #4.
 - **fix(auth)**: the check-trip button no longer fails with `Request failed` once the 30-minute
   access token expires. Two bugs met: `ApiClient._refreshToken()` saved the refreshed pair but never
   re-attached the new access token to the Dio header, so the single retry sent the expired token
