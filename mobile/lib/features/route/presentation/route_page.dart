@@ -8,6 +8,7 @@ import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/design_layout.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/risk.dart';
 import '../../trips/domain/trip.dart';
 
 // The hhea ascent/descent pair of each family — the ratio CSS lays an inline box out with.
@@ -44,11 +45,13 @@ class RoutePage extends StatefulWidget {
     required this.plan,
     required this.selected,
     this.destName,
+    this.originName,
   });
 
   final TripPlan plan;
   final RouteOption selected;
   final String? destName;
+  final String? originName;
 
   @override
   State<RoutePage> createState() => _RoutePageState();
@@ -129,7 +132,10 @@ class _RoutePageState extends State<RoutePage> {
                         const SizedBox(width: Tokens.s6),
                         Expanded(
                           child: Text(
-                            l.t('route.from'),
+                            widget.originName == null ||
+                                    widget.originName!.isEmpty
+                                ? l.t('route.from')
+                                : widget.originName!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -224,12 +230,30 @@ class _RoutePageState extends State<RoutePage> {
                                   '${widget.plan.routes[i].hotspots.length}',
                             },
                           ),
+                          if (widget.plan.routes[i].conditionRisk != null)
+                            l.t('route.meta.conditions', {
+                              'pct': percentLabel(
+                                (widget.plan.routes[i].conditionRisk ?? 0) /
+                                    100,
+                              ),
+                            }),
                         ].join(' · '),
                         level: l.riskBand(widget.plan.routes[i].riskBand),
                         selected: identical(widget.plan.routes[i], _selected) ||
                             widget.plan.routes[i].label == _selected.label,
                         onTap: () => setState(
                           () => _selected = widget.plan.routes[i],
+                        ),
+                      ),
+                    ],
+                    if (widget.plan.conditionRisk != null) ...[
+                      const SizedBox(height: Tokens.s6),
+                      Text(
+                        l.t('route.note'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: Tokens.muted,
                         ),
                       ),
                     ],

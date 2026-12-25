@@ -23,6 +23,14 @@ class PlanBody(BaseModel):
     destination: Point
     when: str | None = None
     transport_mode: Literal["car", "motorcycle", "bicycle", "walking"] = "car"
+    # Conditions that let the planner score the trip with the served ML artifact.
+    hour: int | None = Field(default=None, ge=0, le=23)
+    day_of_week: int | None = Field(default=None, ge=1, le=7)
+    month: int | None = Field(default=None, ge=1, le=12)
+    age_band: str | None = None
+    road_type: str | None = None
+    junction_detail: str | None = None
+    speed_limit: int | None = Field(default=None, ge=10, le=130)
 
 
 class StartBody(BaseModel):

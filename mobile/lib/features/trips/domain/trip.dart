@@ -7,6 +7,8 @@ class RouteOption {
     required this.durationMin,
     required this.hotspots,
     required this.geometry,
+    this.hotspotRisk,
+    this.conditionRisk,
   });
 
   final String label;
@@ -16,6 +18,12 @@ class RouteOption {
   final int durationMin;
   final List<String> hotspots;
   final List<List<double>> geometry;
+
+  /// Historical severity of the cells the route crosses (0-100).
+  final double? hotspotRisk;
+
+  /// Severity under the trip's current conditions from the ML artifact (0-100).
+  final double? conditionRisk;
 
   factory RouteOption.fromJson(Map<String, dynamic> json) {
     final geometry = (json['geometry'] as Map?)?.cast<String, dynamic>();
@@ -36,15 +44,32 @@ class RouteOption {
                 .toList(),
           )
           .toList(),
+      hotspotRisk: (json['hotspot_risk'] as num?)?.toDouble(),
+      conditionRisk: (json['condition_risk'] as num?)?.toDouble(),
     );
   }
 }
 
 class TripPlan {
-  const TripPlan({required this.routes, this.tripId});
+  const TripPlan({
+    required this.routes,
+    this.tripId,
+    this.conditionProbability,
+    this.conditionRisk,
+    this.conditions,
+    this.conditionsSource,
+    this.conditionFactors = const [],
+  });
 
   final List<RouteOption> routes;
   final int? tripId;
+
+  /// Current-conditions prediction for the trip (the `condition` block of the plan).
+  final double? conditionProbability;
+  final double? conditionRisk;
+  final Map<String, String?>? conditions;
+  final String? conditionsSource;
+  final List<String> conditionFactors;
 
   RouteOption get safest => routes.first;
 
@@ -55,7 +80,24 @@ class TripPlan {
         )
         .toList();
     final trip = (json['trip'] as Map?)?.cast<String, dynamic>();
-    return TripPlan(routes: routes, tripId: (trip?['id'] as num?)?.toInt());
+    final condition = (json['condition'] as Map?)?.cast<String, dynamic>();
+    final rawConditions =
+        (condition?['conditions'] as Map?)?.cast<String, dynamic>();
+    final factors = ((condition?['factors'] as List?) ?? const [])
+        .map((item) => ((item as Map)['feature'] as String?) ?? '')
+        .where((feature) => feature.isNotEmpty)
+        .toList();
+    return TripPlan(
+      routes: routes,
+      tripId: (trip?['id'] as num?)?.toInt(),
+      conditionProbability: (condition?['ksi_probability'] as num?)?.toDouble(),
+      conditionRisk: (condition?['risk_score'] as num?)?.toDouble(),
+      conditions: rawConditions?.map(
+        (key, value) => MapEntry(key, value?.toString()),
+      ),
+      conditionsSource: condition?['conditions_source'] as String?,
+      conditionFactors: factors,
+    );
   }
 }
 

@@ -1,8 +1,18 @@
 """Deterministic route generator (no external routing provider in v1).
 
 Two candidates are produced from the straight line between origin and destination:
-`safest` bends away from the worst cells, `alternative` is the direct line. Risk is
-the severity index of the hotspot cells the line passes through.
+`safest` bends away from the worst cells, `alternative` is the direct line.
+
+Route risk combines the two halves of the product question:
+
+* **where** — `hotspot_risk`: severity index of the hotspot cells the line passes through
+  (severity-weighted historical clustering, 0-100);
+* **now** — `condition_risk`: the served ML artifact scored at the destination for the trip's
+  hour / day / month / transport mode, with the forecast filling the weather, light and road
+  surface when the request leaves them empty (0-100, `ksi_probability * 100`).
+
+Documented rule: `risk_score = 0.6 * hotspot_risk + 0.4 * condition_risk`, clamped to 100.
+When the request carries no time (`hour`), the route falls back to the hotspot index alone.
 """
 
 from __future__ import annotations
@@ -15,6 +25,8 @@ from app.modules.hotspots.models import Hotspot
 
 SPEED_KMH = {"car": 30.0, "motorcycle": 28.0, "bicycle": 14.0, "walking": 4.8}
 SAMPLES = 24
+HOTSPOT_WEIGHT = 0.6
+CONDITION_WEIGHT = 0.4
 
 
 def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
@@ -80,8 +92,57 @@ def _length_km(points: list[tuple[float, float]]) -> float:
     )
 
 
-def plan(origin: dict, destination: dict, transport_mode: str, year: int | None = None) -> dict:
+def _condition_result(
+    origin: dict,
+    destination: dict,
+    transport_mode: str,
+    conditions: dict | None,
+    when: str | None,
+) -> dict | None:
+    """Score the trip's current conditions with the served artifact, or None without a time."""
+    if not conditions or conditions.get("hour") is None:
+        return None
+    from app.modules.predict import services as predict_services
+
+    payload: dict = {
+        "hour": conditions.get("hour"),
+        "day_of_week": conditions.get("day_of_week"),
+        "month": conditions.get("month"),
+        "transport_mode": transport_mode,
+        "age_band": conditions.get("age_band") or "25-34",
+        "road_type": conditions.get("road_type") or "single_carriageway",
+    }
+    for optional in ("junction_detail", "speed_limit"):
+        if conditions.get(optional) is not None:
+            payload[optional] = conditions[optional]
+    payload = {key: value for key, value in payload.items() if value is not None}
+    if payload.get("day_of_week") is None:
+        payload["day_of_week"] = datetime.utcnow().isoweekday()
+    if payload.get("month") is None:
+        payload["month"] = datetime.utcnow().month
+
+    date = when[:10] if isinstance(when, str) and len(when) >= 10 else None
+    try:
+        result = predict_services.condition_preview(
+            destination["lat"], destination["lng"], payload, date=date
+        )
+    except Exception:  # noqa: BLE001 - a forecast hiccup must not fail the route plan
+        result = None
+    return result or None
+
+
+def plan(
+    origin: dict,
+    destination: dict,
+    transport_mode: str,
+    year: int | None = None,
+    conditions: dict | None = None,
+    when: str | None = None,
+) -> dict:
     from app.modules.predict.engine import risk_band
+
+    condition = _condition_result(origin, destination, transport_mode, conditions, when)
+    condition_risk = float(condition["risk_score"]) if condition else None
 
     candidates = [
         ("safest", _line(origin, destination, bend=1.0)),
@@ -90,13 +151,21 @@ def plan(origin: dict, destination: dict, transport_mode: str, year: int | None 
     routes = []
     for label, points in candidates:
         distance = round(_length_km(points), 2)
-        score, hotspots, detail = _risk(points, year)
+        hotspot_score, hotspots, detail = _risk(points, year)
+        if condition_risk is None:
+            score = hotspot_score
+        else:
+            score = round(
+                min(100.0, HOTSPOT_WEIGHT * hotspot_score + CONDITION_WEIGHT * condition_risk), 1
+            )
         speed = SPEED_KMH.get(transport_mode, 30.0)
         routes.append(
             {
                 "label": label,
                 "risk_score": score,
                 "risk_band": risk_band(score),
+                "hotspot_risk": hotspot_score,
+                "condition_risk": round(condition_risk, 1) if condition_risk is not None else None,
                 "distance_km": distance,
                 "duration_min": max(1, int(round(distance / speed * 60))),
                 "hotspots": hotspots,
@@ -115,6 +184,21 @@ def plan(origin: dict, destination: dict, transport_mode: str, year: int | None 
         "origin": origin,
         "destination": destination,
         "transport_mode": transport_mode,
-        "when": datetime.utcnow().isoformat() + "Z",
+        "when": when or datetime.utcnow().isoformat() + "Z",
+        "condition": (
+            {
+                "ksi_probability": condition["ksi_probability"],
+                "risk_score": condition["risk_score"],
+                "risk_band": condition["risk_band"],
+                "factors": condition.get("factors", []),
+                "conditions": condition.get("conditions", {}),
+                "conditions_source": condition.get("conditions_source", "default"),
+                "source": condition.get("source", "model"),
+                "model_version": condition.get("model_version", "unknown"),
+            }
+            if condition
+            else None
+        ),
+        "weights": {"hotspot": HOTSPOT_WEIGHT, "condition": CONDITION_WEIGHT},
         "routes": routes,
     }

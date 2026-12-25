@@ -9,12 +9,52 @@ PLAN = {
 }
 
 
+PLAN_WITH_CONDITIONS = {
+    **PLAN,
+    "hour": 14,
+    "day_of_week": 5,
+    "month": 12,
+    "age_band": "25-34",
+    "road_type": "single_carriageway",
+}
+
+
 def test_plan_returns_two_sorted_routes(client):
     data = client.post("/api/v1/trips/plan", json=PLAN).get_json()["data"]
     assert len(data["routes"]) == 2
     assert data["routes"][0]["label"] == "safest"
     assert data["routes"][0]["risk_score"] <= data["routes"][1]["risk_score"]
     assert data["routes"][0]["geometry"]["type"] == "LineString"
+    assert data["condition"] is None
+    assert data["routes"][0]["risk_score"] == data["routes"][0]["hotspot_risk"]
+
+
+def test_plan_blends_current_conditions_into_route_risk(client):
+    data = client.post("/api/v1/trips/plan", json=PLAN_WITH_CONDITIONS).get_json()["data"]
+    condition = data["condition"]
+    assert condition is not None
+    assert 0 < condition["ksi_probability"] < 1
+    assert condition["model_version"]
+    assert set(condition["conditions"]) == {
+        "light_conditions",
+        "road_surface_conditions",
+        "weather_conditions",
+    }
+    for route in data["routes"]:
+        expected = round(min(100.0, 0.6 * route["hotspot_risk"] + 0.4 * route["condition_risk"]), 1)
+        assert route["risk_score"] == expected
+        assert route["condition_risk"] == condition["risk_score"]
+
+
+def test_plan_condition_risk_follows_transport_and_hour(client):
+    day_car = client.post(
+        "/api/v1/trips/plan", json={**PLAN_WITH_CONDITIONS, "hour": 14}
+    ).get_json()["data"]["condition"]
+    night_bike = client.post(
+        "/api/v1/trips/plan",
+        json={**PLAN_WITH_CONDITIONS, "hour": 23, "transport_mode": "motorcycle"},
+    ).get_json()["data"]["condition"]
+    assert night_bike["risk_score"] > day_car["risk_score"]
 
 
 def test_plan_persists_a_trip_for_logged_in_users(client, auth):

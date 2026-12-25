@@ -95,6 +95,21 @@ backend (runtime, every request)
 - Missing artifact → `503 model_unavailable` for `/predict` (or `source: fallback` when the rules
   fallback is enabled in settings), and the app shows a soft "model is being updated" state.
 
+### Trip risk (`POST /trips/plan`)
+
+A route's danger is the sum of two different things, kept separate so the UI can explain both:
+
+```
+hotspot_risk   = danger of the places on the path (hotspot cells)
+condition_risk = SeverityModel score of this trip's conditions (when, mode, age, weather, road)
+                 at the destination coordinates — `PredictService.condition_preview`, no DB row
+risk_score     = 0.6 * hotspot_risk + 0.4 * condition_risk
+```
+
+Location enters the model only through `lat`/`lng` for the geo lookup and forecast; it is not a
+model feature (see `backend/models/features.json`). Places therefore differ by their recorded
+collisions (`/areas/{id}`, `/hotspots`) and trips differ by their own conditions.
+
 ## Security
 
 - Passwords: `werkzeug.security` PBKDF2, never logged.
