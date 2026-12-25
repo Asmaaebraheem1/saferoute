@@ -26,6 +26,7 @@ dependencies:
   flutter_svg: ^2.5.1
   flutter_map: ^8.4.0
   latlong2: ^0.10.1
+  geolocator: ^14.0.2
 
 dev_dependencies:
   flutter_test:

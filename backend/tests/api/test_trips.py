@@ -154,6 +154,13 @@ def test_saved_places_crud(client, auth):
     )
     assert created.status_code == 201
     place = created.get_json()["data"]
+    assert place["area_id"] is not None
+    bad_area = client.post(
+        "/api/v1/saved-places",
+        json={"label": "Nowhere", "lat": 51.5, "lng": -0.11, "area_id": 9999},
+        headers=auth,
+    )
+    assert bad_area.status_code == 422
     duplicate = client.post(
         "/api/v1/saved-places", json={"label": "Office", "lat": 51.5, "lng": -0.11}, headers=auth
     )

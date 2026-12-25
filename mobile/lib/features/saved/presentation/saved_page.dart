@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/location/location_service.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/design_layout.dart';
@@ -63,30 +64,19 @@ class _SavedPageState extends State<SavedPage> {
   }
 
   Future<void> _addPlace() async {
-    final controller = TextEditingController();
-    final label = await showDialog<String>(
+    final areas = _areaById.values.toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
+    final input = await showDialog<_PlaceInput>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context).t('saved.add')),
-        content: TextField(controller: controller, autofocus: true),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(AppLocalizations.of(context).t('common.cancel')),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, controller.text.trim()),
-            child: Text(AppLocalizations.of(context).t('common.save')),
-          ),
-        ],
-      ),
+      builder: (context) => _AddPlaceDialog(areas: areas),
     );
-    if (label == null || label.isEmpty) return;
+    if (input == null || !mounted) return;
     try {
       await ServiceLocator.instance.savedRepository.create(
-        label: label,
-        lat: 51.5074,
-        lng: -0.1278,
+        label: input.label,
+        lat: input.lat,
+        lng: input.lng,
+        areaId: input.areaId,
       );
       await _load();
     } on ApiException catch (error) {
@@ -311,7 +301,209 @@ String _placeSubtitle(SavedPlace place, Area? area) {
   final address = place.address;
   if (address != null && address.isNotEmpty) return address;
   if (area != null && area.name.isNotEmpty) return area.name;
-  return '${place.lat.toStringAsFixed(4)}, ${place.lng.toStringAsFixed(4)}';
+  // LTR isolate keeps the decimal signs/comma in order inside RTL text.
+  return '\u2066${place.lat.toStringAsFixed(4)}, ${place.lng.toStringAsFixed(4)}\u2069';
+}
+
+class _PlaceInput {
+  const _PlaceInput({
+    required this.label,
+    required this.lat,
+    required this.lng,
+    this.areaId,
+  });
+
+  final String label;
+  final double lat;
+  final double lng;
+  final int? areaId;
+}
+
+/// Asks for a place name and either an area from the list or the device GPS.
+class _AddPlaceDialog extends StatefulWidget {
+  const _AddPlaceDialog({required this.areas});
+
+  final List<Area> areas;
+
+  @override
+  State<_AddPlaceDialog> createState() => _AddPlaceDialogState();
+}
+
+class _AddPlaceDialogState extends State<_AddPlaceDialog> {
+  final _label = TextEditingController();
+  int? _areaId;
+  DeviceLocation? _position;
+  bool _locating = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _label.dispose();
+    super.dispose();
+  }
+
+  Area? _area(int? id) {
+    for (final area in widget.areas) {
+      if (area.id == id) return area;
+    }
+    return null;
+  }
+
+  Future<void> _useLocation() async {
+    setState(() {
+      _locating = true;
+      _error = null;
+    });
+    final pos = await ServiceLocator.instance.locationService.current();
+    if (!mounted) return;
+    if (pos == null) {
+      setState(() {
+        _locating = false;
+        _error = AppLocalizations.of(context).t('saved.add.location.failed');
+      });
+      return;
+    }
+    int? nearestId;
+    var best = double.infinity;
+    for (final area in widget.areas) {
+      final d = (area.lat - pos.lat) * (area.lat - pos.lat) +
+          (area.lng - pos.lng) * (area.lng - pos.lng);
+      if (d < best) {
+        best = d;
+        nearestId = area.id;
+      }
+    }
+    setState(() {
+      _position = pos;
+      _areaId = nearestId;
+      _locating = false;
+      _error = null;
+    });
+  }
+
+  void _save() {
+    final l = AppLocalizations.of(context);
+    final label = _label.text.trim();
+    if (label.isEmpty) {
+      setState(() => _error = l.t('saved.add.error'));
+      return;
+    }
+    final area = _area(_areaId);
+    final position = _position;
+    if (position != null) {
+      Navigator.pop(
+        context,
+        _PlaceInput(
+          label: label,
+          lat: position.lat,
+          lng: position.lng,
+          areaId: area?.id,
+        ),
+      );
+      return;
+    }
+    if (area != null) {
+      Navigator.pop(
+        context,
+        _PlaceInput(
+          label: label,
+          lat: area.lat,
+          lng: area.lng,
+          areaId: area.id,
+        ),
+      );
+      return;
+    }
+    setState(() => _error = l.t('saved.add.error'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l.t('saved.add')),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: _label,
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(labelText: l.t('saved.add.label')),
+            ),
+            const SizedBox(height: 12),
+            InputDecorator(
+              decoration: InputDecoration(
+                labelText: l.t('saved.add.area'),
+                border: const OutlineInputBorder(),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<int>(
+                  value: _areaId,
+                  isExpanded: true,
+                  hint: Text(l.t('saved.add.area')),
+                  items: [
+                    for (final area in widget.areas)
+                      DropdownMenuItem(
+                        value: area.id,
+                        child: Text(
+                          area.name,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: (value) => setState(() {
+                    _areaId = value;
+                    _position = null;
+                    _error = null;
+                  }),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: _locating ? null : _useLocation,
+              icon: _locating
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.my_location_rounded, size: 18),
+              label: Text(l.t('saved.add.use.location')),
+            ),
+            if (_position != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                l.t('saved.add.location.ready'),
+                style: const TextStyle(fontSize: 12, color: Tokens.primary),
+              ),
+            ],
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _error!,
+                style: const TextStyle(fontSize: 12, color: Tokens.dangerInk),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l.t('common.cancel')),
+        ),
+        FilledButton(onPressed: _save, child: Text(l.t('common.save'))),
+      ],
+    );
+  }
 }
 
 /// `Today`-style meta line: `d/M · transport`.

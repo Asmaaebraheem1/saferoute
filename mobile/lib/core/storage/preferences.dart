@@ -21,6 +21,7 @@ class Preferences {
   static const _kFilterWhen = 'map.filter_when';
   static const _kFilterSerious = 'map.filter_serious';
   static const _kHomeAreaId = 'profile.home_area_id';
+  static const _kSosContacts = 'sos.contacts';
 
   static Future<Preferences> create() async {
     return Preferences(await SharedPreferences.getInstance());
@@ -36,6 +37,13 @@ class Preferences {
   String get ageBand => _prefs.getString(_kAge) ?? '25-34';
   int? get homeAreaId => _prefs.getInt(_kHomeAreaId);
   bool get onboardingDone => _prefs.getBool(_kOnboarded) ?? false;
+
+  /// User-editable SOS contacts, stored as a JSON string per entry.
+  List<String> get sosContacts =>
+      _prefs.getStringList(_kSosContacts) ?? const [];
+
+  Future<void> saveSosContacts(List<String> contacts) =>
+      _prefs.setStringList(_kSosContacts, contacts);
 
   /// Map filter choices, persisted so "Apply" survives a restart and is read by the map.
   String get filterMode => _prefs.getString(_kFilterMode) ?? transportMode;

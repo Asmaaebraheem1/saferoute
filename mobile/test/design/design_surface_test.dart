@@ -625,9 +625,10 @@ void main() {
           transportMode: any(named: 'transportMode'),
           when: any(named: 'when'),
         )).thenAnswer((_) async => _plan);
-    when(() =>
-            trips.list(status: any(named: 'status'), page: any(named: 'page')))
-        .thenAnswer((_) async => _tripsFor());
+    when(() => trips.list(
+          status: any(named: 'status'),
+          perPage: any(named: 'perPage'),
+        )).thenAnswer((_) async => _tripsFor());
     when(() => trips.summary(any(), locale: any(named: 'locale')))
         .thenAnswer((_) async => _summary);
     when(() => trips.updateStatus(any(), any()))

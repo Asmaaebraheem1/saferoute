@@ -4,6 +4,17 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **fix(sos, saved, reports)**: second review pass (issue #8):
+  - SOS "Add a contact" no longer jumps to the profile: it opens a name + phone dialog and appends
+    the contact, persisted in `Preferences` (`sos.contacts`); the default localized contacts stay.
+  - SOS now reads the device GPS (`geolocator`, Android location permissions added), shows the
+    nearest area + coordinates in the location card, and sends `lat`/`lng` with `POST /sos`.
+  - `TripsRepository.list()` loops through all pages (`per_page=50`), so the weekly report and saved
+    trips tab show every trip instead of freezing at the first 20.
+  - Saved places: the add dialog asks for an area or uses the current location instead of writing
+    hardcoded Camden coordinates; `POST`/`GET /saved-places` resolve the nearest active area when
+    `area_id` is missing (including legacy rows), and unknown area ids return `422`.
+  - New strings in EN + AR (`saved.add.*`, `sos.contact.name/phone/error`, `sos.location.locating`).
 - **fix(map)**: the home sheet's "Your area right now" card was static — it always showed the
   single highest-risk cell in the whole country (Birmingham) and printed its raw English condition
   (`danger · wet road`) on the Arabic UI. Now:

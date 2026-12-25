@@ -20,7 +20,7 @@ Backend, ML runtime, admin panel and the Flutter app are all written. What is *v
 | `/predict` with the committed artifact | `source=model`, calm 18.0 `safe` / risky 71.2 `danger` | manual `test_client` run |
 | Ruff / Black | **clean** — `All checks passed!` / `85 files unchanged` | `ruff check .`, `black --check .` |
 | Flutter `pub get` / `analyze` | **clean** — `No issues found!` (Flutter 3.50.1 / Dart 3.14) | `flutter analyze` |
-| Flutter tests | **235 passed**, **79.9 %** coverage (gate 50 %) — `check_lcov.py` passes | `flutter test --coverage` |
+| Flutter tests | **238 passed**, **78.5 %** coverage (gate 50 %) - `check_lcov.py` passes | `flutter test --coverage` |
 | Android debug APK | **built** (`flutter build apk --debug`, 154 MB) | authoring machine |
 | JSON / YAML / migration / docs links | parsed and cross-checked | `scripts/verify_*.py`, `scripts/check_secrets.py` |
 | CI | workflows committed, first run after `scripts\gh-setup.cmd` | GitHub Actions |

@@ -1479,6 +1479,30 @@
     "en": "Add a place",
     "ar": "أضف مكاناً"
   },
+  "saved.add.area": {
+    "en": "Area",
+    "ar": "المنطقة"
+  },
+  "saved.add.error": {
+    "en": "Enter a name and pick an area",
+    "ar": "أدخل الاسم واختر منطقة"
+  },
+  "saved.add.label": {
+    "en": "Place name",
+    "ar": "اسم المكان"
+  },
+  "saved.add.location.failed": {
+    "en": "Couldn't read your location",
+    "ar": "تعذّر قراءة موقعك"
+  },
+  "saved.add.location.ready": {
+    "en": "Using your current location",
+    "ar": "يتم استخدام موقعك الحالي"
+  },
+  "saved.add.use.location": {
+    "en": "Use my location",
+    "ar": "استخدم موقعي"
+  },
   "saved.addCta": {
     "en": "+ Add a place",
     "ar": "+ أضف مكاناً"
@@ -1759,6 +1783,10 @@
     "en": "Brother",
     "ar": "الأخ"
   },
+  "sos.contact.error": {
+    "en": "Enter a name and phone number",
+    "ar": "أدخل الاسم ورقم الهاتف"
+  },
   "sos.contact.family": {
     "en": "Family",
     "ar": "العائلة"
@@ -1766,6 +1794,14 @@
   "sos.contact.mum": {
     "en": "Mum",
     "ar": "ماما"
+  },
+  "sos.contact.name": {
+    "en": "Name",
+    "ar": "الاسم"
+  },
+  "sos.contact.phone": {
+    "en": "Phone number",
+    "ar": "رقم الهاتف"
   },
   "sos.contacts.title": {
     "en": "Tell these people",
@@ -1778,6 +1814,10 @@
   "sos.location.label": {
     "en": "YOUR LOCATION",
     "ar": "موقعك الآن"
+  },
+  "sos.location.locating": {
+    "en": "Finding your location...",
+    "ar": "جارٍ تحديد موقعك..."
   },
   "sos.location.unknown": {
     "en": "Location not available yet",
