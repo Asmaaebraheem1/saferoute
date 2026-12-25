@@ -13,14 +13,14 @@ Backend, ML runtime, admin panel and the Flutter app are all written. What is *v
 
 | Check | Result | Where |
 |---|---|---|
-| Backend test suite | **116 passed** | `pytest -q` (authoring env, Python 3.15) |
-| Backend coverage | **90 %** (2 759 statements, 271 missed) — gate is 50 % | `pytest --cov=app` |
+| Backend test suite | **117 passed** | `pytest -q` (authoring env, Python 3.15) |
+| Backend coverage | **90 %** (2 768 statements, 271 missed) — gate is 50 % | `pytest --cov=app` |
 | Feature-contract test | pass (artifact ↔ `models/features.json`) | `tests/unit/test_feature_contract.py` |
 | `db upgrade` → `seed` → `model-reload` | pass | Flask CLI, SQLite file |
 | `/predict` with the committed artifact | `source=model`, calm 18.0 `safe` / risky 71.2 `danger` | manual `test_client` run |
 | Ruff / Black | **clean** — `All checks passed!` / `85 files unchanged` | `ruff check .`, `black --check .` |
 | Flutter `pub get` / `analyze` | **clean** — `No issues found!` (Flutter 3.50.1 / Dart 3.14) | `flutter analyze` |
-| Flutter tests | **220 passed**, **79.6 %** coverage (gate 50 %) — `check_lcov.py` passes | `flutter test --coverage` |
+| Flutter tests | **223 passed**, **79.5 %** coverage (gate 50 %) — `check_lcov.py` passes | `flutter test --coverage` |
 | Android debug APK | **built** (`flutter build apk --debug`, 154 MB) | authoring machine |
 | JSON / YAML / migration / docs links | parsed and cross-checked | `scripts/verify_*.py`, `scripts/check_secrets.py` |
 | CI | workflows committed, first run after `scripts\gh-setup.cmd` | GitHub Actions |

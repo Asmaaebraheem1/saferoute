@@ -45,6 +45,11 @@ traceback; the admin panel renders an HTML error page with the same status code 
 
 The API rejects cookies; the admin rejects `Authorization` headers.
 
+Optional-auth endpoints (`POST /trips/plan`, `/predict`, `/ai/explain`, `/sos`) go through
+`app.core.security.optional_identity()`: a valid access token identifies the caller, while a
+missing, expired or malformed bearer token simply means "guest" (no 401). Required-auth routes
+keep `@jwt_required()` and still reject a bad token.
+
 ### Robots / CORS
 
 The mobile app is not a browser: no CORS is needed, and `CORS` is **not** installed. Swagger UI and

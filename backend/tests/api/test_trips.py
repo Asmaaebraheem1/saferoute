@@ -63,6 +63,41 @@ def test_plan_persists_a_trip_for_logged_in_users(client, auth):
     assert len(data["trip"]["routes"]) == 2
 
 
+def test_public_endpoints_treat_a_stale_token_as_guest(app, client):
+    """An expired/invalid bearer token must not break guest-allowed endpoints (#2)."""
+    from datetime import timedelta
+
+    from flask_jwt_extended import create_access_token
+
+    with app.app_context():
+        expired = create_access_token(identity="1", expires_delta=timedelta(seconds=-5))
+    stale = {"Authorization": f"Bearer {expired}"}
+    garbage = {"Authorization": "Bearer not-a-jwt"}
+
+    plan = client.post("/api/v1/trips/plan", json=PLAN_WITH_CONDITIONS, headers=stale)
+    assert plan.status_code == 200
+    body = plan.get_json()["data"]
+    assert body.get("trip") is None
+    assert body["condition"] is not None
+
+    assert client.post("/api/v1/trips/plan", json=PLAN, headers=garbage).status_code == 200
+
+    predict = client.post(
+        "/api/v1/predict",
+        json={"lat": 51.5074, "lng": -0.1278, "hour": 14},
+        headers=stale,
+    )
+    assert predict.status_code == 200
+
+    sos = client.post("/api/v1/sos", json={}, headers=garbage)
+    assert sos.status_code == 200
+    assert sos.get_json()["data"]["recorded"] is True
+
+    # Required-auth endpoints still reject the same token.
+    assert client.get("/api/v1/trips", headers=stale).status_code == 401
+    assert client.get("/api/v1/saved-places", headers=garbage).status_code == 422
+
+
 def test_start_trip_and_summary(client, auth):
     started = client.post(
         "/api/v1/trips",
