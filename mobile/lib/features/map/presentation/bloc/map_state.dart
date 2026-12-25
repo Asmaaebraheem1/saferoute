@@ -13,6 +13,7 @@ class MapState extends Equatable {
     this.fromCache = false,
     this.cachedAt,
     this.error,
+    this.filter = const MapFilter(),
   });
 
   final MapStatus status;
@@ -24,6 +25,9 @@ class MapState extends Equatable {
   final bool fromCache;
   final String? cachedAt;
   final Object? error;
+
+  /// Filter applied to `cells` (read from preferences on every [MapStarted]).
+  final MapFilter filter;
 
   List<HotspotCell> get dangerous {
     final list = cells.where((cell) => cell.riskBand != 'safe').toList()
@@ -48,6 +52,7 @@ class MapState extends Equatable {
     bool? fromCache,
     String? cachedAt,
     Object? error,
+    MapFilter? filter,
   }) {
     return MapState(
       status: status ?? this.status,
@@ -59,6 +64,7 @@ class MapState extends Equatable {
       fromCache: fromCache ?? this.fromCache,
       cachedAt: cachedAt ?? this.cachedAt,
       error: error,
+      filter: filter ?? this.filter,
     );
   }
 
@@ -72,5 +78,6 @@ class MapState extends Equatable {
         selectedCellId,
         fromCache,
         error,
+        filter,
       ];
 }

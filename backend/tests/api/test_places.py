@@ -36,6 +36,44 @@ def test_area_compare(client):
     data = client.get("/api/v1/areas/compare?a=1&b=2").get_json()["data"]
     assert data["verdict"]["safer"] in {"a", "b", "similar"}
     assert "difference" in data["verdict"]
+    # The cards and rows render the real stats, not the stat-less list payload.
+    for side in ("a", "b"):
+        stats = data[side]["stats"]
+        assert stats["collisions"] > 0
+        assert stats["dangerous_cells"] >= 1
+        assert 0 <= stats["night_ksi_rate"] <= 1
+        assert 0 <= stats["rain_ksi_rate"] <= 1
+        assert 0 < stats["night_collisions"] <= stats["collisions"]
+        assert 0 < stats["rain_collisions"] <= stats["collisions"]
+
+
+def test_area_compare_with_mode_uses_mode_rates(client):
+    car = client.get("/api/v1/areas/compare?a=1&b=2&mode=car").get_json()["data"]
+    walk = client.get("/api/v1/areas/compare?a=1&b=2&mode=walking").get_json()["data"]
+    assert car["verdict"]["basis"] == "mode_ksi_rate"
+    assert car["verdict"]["mode"] == "car"
+    for side in ("a", "b"):
+        stats = car[side]["stats"]
+        assert stats["mode"] == "car"
+        assert 0 < stats["mode_collisions"] <= stats["collisions"]
+        assert 0 <= stats["mode_ksi_rate"] <= 1
+    assert walk["a"]["stats"]["mode"] == "walking"
+    # Car and walking injuries are different sets of collisions, so the numbers move.
+    assert (
+        car["a"]["stats"]["mode_collisions"] != walk["a"]["stats"]["mode_collisions"]
+        or car["a"]["stats"]["mode_ksi_rate"] != walk["a"]["stats"]["mode_ksi_rate"]
+    )
+
+
+def test_area_detail_accepts_mode(client):
+    data = client.get("/api/v1/areas/1?mode=bicycle").get_json()["data"]
+    assert data["stats"]["mode"] == "bicycle"
+    assert "mode_ksi_rate" in data["stats"]
+
+
+def test_area_compare_rejects_unknown_mode(client):
+    response = client.get("/api/v1/areas/compare?a=1&b=2&mode=spaceship")
+    assert response.status_code == 422
 
 
 def test_area_compare_rejects_same_area(client):

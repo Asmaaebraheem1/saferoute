@@ -1,12 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/di/service_locator.dart';
 import '../../../core/localization/app_localizations.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/design_layout.dart';
+import '../../../core/widgets/risk_map.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/risk.dart';
 import '../../trips/domain/trip.dart';
@@ -59,6 +59,12 @@ class RoutePage extends StatefulWidget {
 
 class _RoutePageState extends State<RoutePage> {
   late RouteOption _selected = widget.selected;
+
+  @override
+  void initState() {
+    super.initState();
+    ServiceLocator.instance.lastRoute.remember(_selected);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -201,7 +207,7 @@ class _RoutePageState extends State<RoutePage> {
             const SizedBox(height: Tokens.s7),
 
             // ---- map ---------------------------------------------------
-            _RouteMapCard(safestSelected: _selected.label == 'safest'),
+            _RouteMapCard(plan: widget.plan, selected: _selected),
             const SizedBox(height: Tokens.s7),
 
             // ---- route options -----------------------------------------
@@ -241,9 +247,11 @@ class _RoutePageState extends State<RoutePage> {
                         level: l.riskBand(widget.plan.routes[i].riskBand),
                         selected: identical(widget.plan.routes[i], _selected) ||
                             widget.plan.routes[i].label == _selected.label,
-                        onTap: () => setState(
-                          () => _selected = widget.plan.routes[i],
-                        ),
+                        onTap: () {
+                          final route = widget.plan.routes[i];
+                          ServiceLocator.instance.lastRoute.remember(route);
+                          setState(() => _selected = route);
+                        },
                       ),
                     ],
                     if (widget.plan.conditionRisk != null) ...[
@@ -400,29 +408,29 @@ class _BackChip extends StatelessWidget {
   }
 }
 
-/// The mockup's map card: `height:300px`, `border-radius:22px`, `overflow:hidden`,
-/// `border:1px solid #E6EAF0`, filled with the design's own `route.svg` — which already
-/// carries the city, the risk glows, both route lines and the endpoint markers — plus the
-/// selection highlight painted on top.
+/// The map card (`height:300px`, `border-radius:22px`, `overflow:hidden`): the real street
+/// map fitted to the routes, with every option drawn and the selected one highlighted.
 class _RouteMapCard extends StatelessWidget {
-  const _RouteMapCard({required this.safestSelected});
+  const _RouteMapCard({required this.plan, required this.selected});
 
-  /// Whether the highlighted line should be the safest route (the mockup's default).
-  final bool safestSelected;
-
-  /// The `route.svg` viewBox.
-  static const Rect viewBox = Rect.fromLTWH(80, 150, 310, 265);
-
-  /// The mockup's `<svg width="350" height="300">`. The card's 1 px border leaves a
-  /// 348 × 300 content box, so the design lets the art overflow (and clips) 2 px on the
-  /// right; keeping the 350 × 300 box is what makes the viewBox scale by 1.129 instead
-  /// of 1.123, which is a 2 px difference at the right edge.
-  static const Size artSize = Size(350, 300);
+  final TripPlan plan;
+  final RouteOption selected;
 
   @override
   Widget build(BuildContext context) {
+    final lines = <MapLine>[
+      for (final route in plan.routes)
+        if (route.label != selected.label && route.geometry.isNotEmpty)
+          MapLine(
+            points: route.geometry,
+            color: Tokens.ink.withAlpha(110),
+            width: 4,
+            dashed: true,
+          ),
+      if (selected.geometry.isNotEmpty)
+        MapLine(points: selected.geometry, color: Tokens.primary, width: 6),
+    ];
     return Container(
-      // 300 px of map + the mockup's 1 px border on each side (CSS border-box).
       height: 302,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Tokens.r4xl),
@@ -430,99 +438,16 @@ class _RouteMapCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(Tokens.r4xl),
-        child: Stack(
-          children: [
-            // The design's own vector art: streets, parks, water, street codes, risk
-            // glows, both route lines and the origin/destination markers, at the
-            // mockup's 350 × 300 svg box.
-            // `position:absolute;inset:0` with an explicit width is resolved from the
-            // inline edge — left in English, right in Arabic — so the art hangs 2 px
-            // over the card's content box on the opposite side per language.
-            PositionedDirectional(
-              start: 0,
-              top: 0,
-              width: _RouteMapCard.artSize.width,
-              height: _RouteMapCard.artSize.height,
-              child: SvgPicture.asset(
-                'assets/map/route.svg',
-                fit: BoxFit.fill,
-                width: _RouteMapCard.artSize.width,
-                height: _RouteMapCard.artSize.height,
-              ),
-            ),
-            // Selection: the chosen route line and the danger ring stay on top.
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _RouteHighlightPainter(safestSelected: safestSelected),
-              ),
-            ),
-          ],
+        child: RiskMap(
+          cells: const [],
+          lines: lines,
+          fitKey: selected.label,
+          padding: const EdgeInsets.all(40),
+          maxZoom: 16,
         ),
       ),
     );
   }
-}
-
-/// The two route lines the mockup draws on the map card, highlighted by selection.
-///
-/// `route.svg` carries both lines, the danger ring and the endpoint markers, so the backdrop
-/// already renders them; this painter only re-strokes the lines with the colour and width the
-/// mockup's own `pick` state gives them (`#2B59D9`/7 for the chosen one, `#A9B4C4`/5 for the
-/// other). With the safest route selected — the state the mockup shows — the result is
-/// pixel-identical to the art.
-class _RouteHighlightPainter extends CustomPainter {
-  const _RouteHighlightPainter({required this.safestSelected});
-
-  final bool safestSelected;
-
-  /// `M180 400 C 215 370, 245 340, 265 318 S 320 230, 350 195` (the "fast" line).
-  static final Path _via = Path()
-    ..moveTo(180, 400)
-    ..cubicTo(215, 370, 245, 340, 265, 318)
-    ..cubicTo(285, 296, 320, 230, 350, 195);
-
-  /// `M180 400 C 110 370, 100 290, 140 250 S 300 175, 350 195` (the "safe" line).
-  static final Path _safe = Path()
-    ..moveTo(180, 400)
-    ..cubicTo(110, 370, 100, 290, 140, 250)
-    ..cubicTo(180, 210, 300, 175, 350, 195);
-
-  static const Color _chosen = Tokens.primary;
-  static const Color _other = Color(0xFFA9B4C4);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const box = _RouteMapCard.viewBox;
-    final scale = math.min(size.width / box.width, size.height / box.height);
-    canvas.save();
-    canvas.translate(
-      (size.width - box.width * scale) / 2,
-      (size.height - box.height * scale) / 2,
-    );
-    canvas.scale(scale);
-    canvas.translate(-box.left, -box.top);
-
-    void line(Path path, Color colour, double width) {
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = colour
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
-    // The safe line is the one the page highlights when the safest route is chosen.
-    line(_safe, safestSelected ? _chosen : _other, safestSelected ? 7 : 5);
-    line(_via, safestSelected ? _other : _chosen, safestSelected ? 5 : 7);
-
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _RouteHighlightPainter oldDelegate) =>
-      oldDelegate.safestSelected != safestSelected;
 }
 
 class _RouteRow extends StatelessWidget {

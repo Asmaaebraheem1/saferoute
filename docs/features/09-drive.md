@@ -9,7 +9,7 @@ alerts keep a history.
 
 | Screen | Elements |
 |---|---|
-| `DrivePage` | large alert banner, distance to hotspot, speed limit, mute, SOS, end trip |
+| `DrivePage` | real street map fitted to the route with the position dot advancing along the geometry, large alert banner, distance to hotspot, speed limit, mute, SOS, end trip |
 | `TripSummaryPage` | arrived card, hotspots passed, alerts count, risk band, saved to history |
 | `AlertsPage` | list with kind icons, unread dot, mark-all-read |
 

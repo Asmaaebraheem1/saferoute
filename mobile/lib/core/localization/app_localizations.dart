@@ -551,6 +551,15 @@ class AppStrings {
     'summary.stat.spots': 'Danger spots passed',
     'summary.stat.trip': 'Your trip',
     'summary.title': 'Trip summary',
+    'home.hide.route': 'Hide route',
+    'home.show.route': 'Show route',
+    'result.blended.note': 'Combined: 60% place risk + 40% trip conditions',
+    'result.place.night': 'at night {percent}%',
+    'result.place.rain': 'in rain {percent}%',
+    'result.place.spots': '{count} danger spots',
+    'result.reason.place.index': 'Place risk index {score}/100',
+    'result.reason.place.ksi':
+        '{percent} of its collisions are serious or fatal',
   };
 
   static const Map<String, String> ar = {
@@ -1032,5 +1041,13 @@ class AppStrings {
     'summary.stat.spots': 'أماكن خطيرة مررت بها',
     'summary.stat.trip': 'رحلتك',
     'summary.title': 'ملخص الرحلة',
+    'home.hide.route': 'إخفاء الطريق',
+    'home.show.route': 'اعرض الطريق',
+    'result.blended.note': 'مدمج: 60% خطر المكان + 40% ظروف الرحلة',
+    'result.place.night': 'ليلاً {percent}%',
+    'result.place.rain': 'عند المطر {percent}%',
+    'result.place.spots': '{count} أماكن خطيرة',
+    'result.reason.place.index': 'مؤشر خطورة المكان {score} من 100',
+    'result.reason.place.ksi': '{percent} من حوادثه إصابات خطيرة أو وفيات',
   };
 }

@@ -2,6 +2,8 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:saferoute/core/network/api_exception.dart';
+import 'package:saferoute/core/storage/preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:saferoute/features/map/data/hotspots_repository.dart';
 import 'package:saferoute/features/map/domain/area.dart';
 import 'package:saferoute/features/map/domain/hotspot.dart';
@@ -47,8 +49,11 @@ const _prediction = Prediction(
 void main() {
   group('MapBloc', () {
     late MockHotspotsRepository repository;
+    late Preferences preferences;
 
-    setUp(() {
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      preferences = await Preferences.create();
       repository = MockHotspotsRepository();
       when(
         () => repository.cells(
@@ -66,7 +71,7 @@ void main() {
 
     blocTest<MapBloc, MapState>(
       'loading cells then areas marks the map ready',
-      build: () => MapBloc(repository),
+      build: () => MapBloc(repository, preferences),
       act: (bloc) => bloc.add(const MapStarted()),
       expect: () => [
         isA<MapState>().having((s) => s.status, 'status', MapStatus.loading),
@@ -74,6 +79,49 @@ void main() {
             .having((s) => s.status, 'status', MapStatus.ready)
             .having((s) => s.cells.length, 'cells', 1)
             .having((s) => s.dangerous.length, 'dangerous', 1),
+      ],
+    );
+
+    blocTest<MapBloc, MapState>(
+      'the saved map filter is applied to the cells',
+      setUp: () async {
+        await preferences.saveFilter(mode: 'car', when: 'any', serious: true);
+        when(
+          () => repository.cells(
+            year: any(named: 'year'),
+            areaId: any(named: 'areaId'),
+            minRisk: any(named: 'minRisk'),
+            bbox: any(named: 'bbox'),
+            limit: any(named: 'limit'),
+          ),
+        ).thenAnswer(
+          (_) async => const HotspotCollection(
+            cells: [
+              _cell,
+              HotspotCell(
+                cellId: '51.6000:-0.2000',
+                year: 2025,
+                lat: 51.6,
+                lng: -0.2,
+                riskIndex: 30,
+                riskBand: 'safe',
+                collisions: 4,
+                ksi: 0,
+              ),
+            ],
+            year: 2025,
+          ),
+        );
+      },
+      build: () => MapBloc(repository, preferences),
+      act: (bloc) => bloc.add(const MapStarted()),
+      expect: () => [
+        isA<MapState>().having((s) => s.status, 'status', MapStatus.loading),
+        isA<MapState>()
+            .having((s) => s.status, 'status', MapStatus.ready)
+            .having((s) => s.cells.length, 'cells', 1)
+            .having((s) => s.cells.first.ksi, 'ksi', 6)
+            .having((s) => s.filter.serious, 'serious filter', isTrue),
       ],
     );
 
@@ -95,7 +143,7 @@ void main() {
             fromCache: true,
           ),
         );
-        return MapBloc(repository);
+        return MapBloc(repository, preferences);
       },
       act: (bloc) => bloc.add(const MapStarted()),
       expect: () => [
@@ -122,7 +170,7 @@ void main() {
             isNetwork: true,
           ),
         );
-        return MapBloc(repository);
+        return MapBloc(repository, preferences);
       },
       act: (bloc) => bloc.add(const MapStarted()),
       expect: () => [

@@ -110,17 +110,31 @@ transport/age band from `/meta`.
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
 | GET | `/areas?q=&page=&per_page=&sort=name` | public | list active areas |
-| GET | `/areas/{id}` | public | area + aggregate stats |
-| GET | `/areas/compare?a={id}&b={id}&mode=car` | public | side-by-side risk |
+| GET | `/areas/{id}?mode=` | public | area + aggregate stats |
+| GET | `/areas/compare?a={id}&b={id}&mode=` | public | side-by-side risk |
+
+`GET /areas/compare?mode=` (`mode` optional: `car`, `motorcycle`, `bicycle`, `walking`; any other
+value is `422`). Without `mode` the verdict uses the all-collision KSI rate (`basis: "ksi_rate"`);
+with `mode` both sides carry `mode_collisions`/`mode_ksi_rate` (collisions that injured someone
+travelling that way, from `casualties.casualty_type`) and the verdict uses that rate
+(`basis: "mode_ksi_rate"`, `mode: "car"`).
 
 `GET /areas/{id}` → `data`:
 
 ```json
 { "id": 3, "code": "london-camden", "name_en": "Camden", "name_ar": "كامدن",
   "region_en": "London", "region_ar": "لندن", "lat": 51.54, "lng": -0.14,
-  "stats": { "collisions": 412, "ksi_rate": 0.31, "worst_cell": "51.5:-0.14",
-             "worst_risk_index": 87.4, "last_year": 2025 } }
+  "stats": { "collisions": 412, "ksi_rate": 0.31,
+             "night_collisions": 198, "night_ksi_rate": 0.36,
+             "rain_collisions": 121, "rain_ksi_rate": 0.34,
+             "dangerous_cells": 23,
+             "worst_cell": "51.5:-0.14", "worst_risk_index": 87.4, "last_year": 2025 } }
 ```
+
+- `night_*`: collisions in the dark (`light_conditions != daylight`).
+- `rain_*`: collisions in rain/snow/fog or on a wet/snowy/flooded surface.
+- `dangerous_cells`: hotspot cells of the area with `risk_index >= 35`.
+- `mode`, `mode_collisions`, `mode_ksi_rate`: present when `?mode=` is given.
 
 ## Hotspots
 

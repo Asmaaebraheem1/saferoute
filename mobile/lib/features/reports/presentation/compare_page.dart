@@ -58,7 +58,7 @@ class _ComparePageState extends State<ComparePage> {
     setState(() => _busy = true);
     try {
       final comparison = await ServiceLocator.instance.hotspotsRepository
-          .compare(_a!.id, _b!.id);
+          .compare(_a!.id, _b!.id, mode: _mode);
       if (!mounted) return;
       setState(() {
         _result = comparison;
@@ -132,9 +132,16 @@ class _ComparePageState extends State<ComparePage> {
     await _compare();
   }
 
+  /// The stats-bearing area from `/areas/compare`; before the first answer only the
+  /// stat-less list entry is known.
+  Area? get _areaA => _result?.a ?? _a;
+  Area? get _areaB => _result?.b ?? _b;
+
+  /// The comparison rate for the chosen mode (falls back to all-collision KSI).
+  double? _rateFor(Area? area) => area?.modeKsiRate ?? area?.ksiRate;
+
   String _bandFor(Area? area) {
-    if (area == null) return 'safe';
-    final rate = area.ksiRate;
+    final rate = _rateFor(area);
     if (rate == null) return 'safe';
     // The API returns a KSI rate; the app's band cut-offs are out of 100.
     if (rate >= AppConfig.dangerAt / 100) return 'danger';
@@ -142,11 +149,14 @@ class _ComparePageState extends State<ComparePage> {
     return 'safe';
   }
 
-  /// The mockup's rain row never shows better than Careful.
-  String _inRain(String band) => band == 'safe' ? 'caution' : band;
-
   String _countFor(Area? area) =>
-      area?.collisions == null ? '—' : '${area!.collisions}';
+      area?.dangerousCells == null ? '—' : '${area!.dangerousCells}';
+
+  /// `38% · 162` — the KSI rate and how many collisions it was measured over.
+  String _rateLabel(double? rate, int? count) {
+    if (rate == null || count == null) return '—';
+    return '${(rate * 100).round()}% · $count';
+  }
 
   String _verdictText(AppLocalizations l) {
     final result = _result;
@@ -190,7 +200,11 @@ class _ComparePageState extends State<ComparePage> {
               _ModeTabs(
                 modes: _modes,
                 selected: _mode,
-                onPick: (mode) => setState(() => _mode = mode),
+                onPick: (mode) {
+                  if (mode == _mode) return;
+                  setState(() => _mode = mode);
+                  _compare();
+                },
               ),
               const SizedBox(height: Tokens.s7),
               Expanded(
@@ -209,8 +223,12 @@ class _ComparePageState extends State<ComparePage> {
                                   Expanded(
                                     child: _AreaCard(
                                       caption: l.t('compare.area.a'),
-                                      name: _a?.name ?? '\u2014',
-                                      band: _bandFor(_a),
+                                      name: _areaA?.name ?? '\u2014',
+                                      band: _bandFor(_areaA),
+                                      detail: _rateLabel(
+                                        _areaA?.modeKsiRate,
+                                        _areaA?.modeCollisions,
+                                      ),
                                       onTap: () => _pick(first: true),
                                     ),
                                   ),
@@ -218,8 +236,12 @@ class _ComparePageState extends State<ComparePage> {
                                   Expanded(
                                     child: _AreaCard(
                                       caption: l.t('compare.area.b'),
-                                      name: _b?.name ?? '\u2014',
-                                      band: _bandFor(_b),
+                                      name: _areaB?.name ?? '\u2014',
+                                      band: _bandFor(_areaB),
+                                      detail: _rateLabel(
+                                        _areaB?.modeKsiRate,
+                                        _areaB?.modeCollisions,
+                                      ),
                                       onTap: () => _pick(first: false),
                                     ),
                                   ),
@@ -231,22 +253,30 @@ class _ComparePageState extends State<ComparePage> {
                               rows: [
                                 (
                                   l.t('compare.row.spots'),
-                                  _countFor(_a),
-                                  _countFor(_b),
+                                  _countFor(_areaA),
+                                  _countFor(_areaB),
                                 ),
                                 (
                                   l.t('compare.row.night'),
-                                  l.t(_bandFor(_a) == 'safe'
-                                      ? 'risk.safe'
-                                      : 'risk.${_bandFor(_a)}'),
-                                  l.t(_bandFor(_b) == 'safe'
-                                      ? 'risk.safe'
-                                      : 'risk.${_bandFor(_b)}'),
+                                  _rateLabel(
+                                    _areaA?.nightKsiRate,
+                                    _areaA?.nightCollisions,
+                                  ),
+                                  _rateLabel(
+                                    _areaB?.nightKsiRate,
+                                    _areaB?.nightCollisions,
+                                  ),
                                 ),
                                 (
                                   l.t('compare.row.rain'),
-                                  l.t('risk.${_inRain(_bandFor(_a))}'),
-                                  l.t('risk.${_inRain(_bandFor(_b))}'),
+                                  _rateLabel(
+                                    _areaA?.rainKsiRate,
+                                    _areaA?.rainCollisions,
+                                  ),
+                                  _rateLabel(
+                                    _areaB?.rainKsiRate,
+                                    _areaB?.rainCollisions,
+                                  ),
                                 ),
                               ],
                             ),
@@ -418,11 +448,13 @@ class _AreaCard extends StatelessWidget {
     required this.name,
     required this.band,
     required this.onTap,
+    this.detail,
   });
 
   final String caption;
   final String name;
   final String band;
+  final String? detail;
   final VoidCallback onTap;
 
   @override
@@ -478,6 +510,19 @@ class _AreaCard extends StatelessWidget {
                 ),
               ),
             ),
+            if (detail != null && detail != '\u2014') ...[
+              const SizedBox(height: Tokens.s3),
+              Text(
+                detail!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Tokens.muted,
+                ),
+              ),
+            ],
           ],
         ),
       ),

@@ -9,8 +9,8 @@ and lets the user compare two areas or share the plan.
 
 | Screen | Elements |
 |---|---|
-| `RoutePage` | map with 2 polylines, endpoints card (origin and destination names), route cards (risk band, minutes, km, hotspots crossed, current-conditions risk), choose, share, start drive |
-| `ComparePage` | two area pickers, car/walking tabs, side-by-side risk + KSI rate |
+| `RoutePage` | real street map fitted to the routes (selected geometry solid blue, other options dashed grey), endpoints card (origin and destination names), route cards (risk band, minutes, km, hotspots crossed, current-conditions risk), choose, share, start drive |
+| `ComparePage` | two area pickers, car/walking tabs (each tab re-queries `/areas/compare?mode=`), cards with the mode KSI rate + count, rows for danger spots / night / rain from the real stats, verdict banner |
 | `ShareTripPage` | contacts list, message preview, share sheet |
 
 Rules: validation errors appear under the field, never as a toast; empty/loading/error states are
@@ -27,7 +27,7 @@ explicit; every string is an ARB key.
 
 | POST | `/trips/plan` | JWT optional | two routes with risk |
 | POST | `/trips` | JWT | persist the chosen trip |
-| GET | `/areas/compare?a=&b=&mode=` | public | area comparison |
+| GET | `/areas/compare?a=&b=&mode=` | public | area comparison (real stats per mode, night, rain, danger spots) |
 
 Route generation is deterministic from the seeded graph (contract is provider-ready). Each route carries
 the danger of the places it crosses and the danger of the trip's current conditions:

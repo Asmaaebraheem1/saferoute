@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +7,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/risk.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/design_frame.dart';
+import '../../../core/widgets/risk_map.dart';
 import '../domain/area.dart';
 import '../domain/hotspot.dart';
 
@@ -128,15 +127,6 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage> {
     final collisions = cell?.collisions ?? area?.collisions ?? 0;
     final ksi = cell?.ksi ?? 0;
 
-    // The four glows of the mockup, coloured by the surrounding risk bands.
-    final glowBands = <String>[
-      band,
-      ..._nearby.map((item) => item.riskBand),
-    ].take(4).toList();
-    while (glowBands.length < 4) {
-      glowBands.add(glowBands.last);
-    }
-
     return Scaffold(
       backgroundColor: Tokens.surfaceAlt,
       body: DesignFrame(
@@ -149,8 +139,10 @@ class _PlaceDetailsPageState extends State<PlaceDetailsPage> {
               right: 0,
               height: 300,
               child: _MapHeader(
-                bands: glowBands,
-                band: band,
+                lat: cell?.lat ?? area?.lat ?? 0,
+                lng: cell?.lng ?? area?.lng ?? 0,
+                cell: cell,
+                nearby: _nearby,
                 onBack: _backToMap,
               ),
             ),
@@ -330,6 +322,10 @@ class _Factor {
   final String label;
 }
 
+// ---------------------------------------------------------------------------------
+// Widgets below mirror the mockup markup one-to-one (size, radius, colour, shadow).
+// ---------------------------------------------------------------------------------
+
 /// Tint / ink pair for a risk band, spelled out with the mockup's own hexes.
 ({Color tint, Color ink, Color dot}) _bandTone(String band) => switch (band) {
       'danger' => (
@@ -345,64 +341,40 @@ class _Factor {
       _ => (tint: Tokens.safeTint, ink: Tokens.safeInk, dot: Tokens.safe),
     };
 
-// ---------------------------------------------------------------------------------
-// Widgets below mirror the mockup markup one-to-one (size, radius, colour, shadow).
-// ---------------------------------------------------------------------------------
-
 class _MapHeader extends StatelessWidget {
   const _MapHeader({
-    required this.bands,
-    required this.band,
+    required this.lat,
+    required this.lng,
+    required this.cell,
+    required this.nearby,
     required this.onBack,
   });
 
-  final List<String> bands;
-  final String band;
+  final double lat;
+  final double lng;
+  final HotspotCell? cell;
+  final List<HotspotCell> nearby;
   final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
-    final tone = _bandTone(band);
     return ClipRect(
       child: Stack(
         children: [
+          // Real street map centred on the place, with its cell and neighbouring cells.
           Positioned.fill(
-            child: CustomPaint(
-              painter: _PlaceMapPainter(
-                glows: [for (final item in bands) _bandTone(item).dot],
-                family: Tokens.fontFor(locale),
-              ),
-            ),
-          ),
-          // warning marker picked on the map
-          Positioned(
-            left: 177,
-            top: 145,
-            child: Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Tokens.surface,
-                shape: BoxShape.circle,
-                border: Border.all(color: tone.dot, width: 3),
-                boxShadow: [
-                  BoxShadow(
-                    color: tone.dot.withAlpha(89),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Text(
-                '!',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  color: tone.ink,
-                ),
-              ),
+            child: RiskMap(
+              cells: [
+                if (cell != null) cell!,
+                ...nearby,
+              ],
+              centerLat: lat,
+              centerLng: lng,
+              zoom: 14,
+              markerLimit: 12,
+              fitKey: '${cell?.cellId ?? ''}:$lat:$lng',
+              attributionBottom: 28,
+              padding: const EdgeInsets.all(72),
             ),
           ),
           // back button on the map
@@ -437,188 +409,6 @@ class _MapHeader extends StatelessWidget {
         ],
       ),
     );
-  }
-}
-
-/// The mockup's cropped city map (viewBox `160 230 210 162`), drawn from the same
-/// SVG geometry: parks, water, white side roads, the amber main road and the four
-/// risk glows.
-class _PlaceMapPainter extends CustomPainter {
-  const _PlaceMapPainter({required this.glows, required this.family});
-
-  /// Glow colours in the mockup's order (centre, top-left, left, bottom-right).
-  final List<Color> glows;
-  final String family;
-
-  static const double _vx = 160;
-  static const double _vy = 230;
-  static const double _vw = 210;
-  static const double _vh = 162;
-
-  static const List<(Offset, double)> _glowSpec = [
-    (Offset(265, 318), 95),
-    (Offset(132, 168), 62),
-    (Offset(128, 520), 78),
-    (Offset(318, 660), 66),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // The mockup renders the SVG with the default `preserveAspectRatio="xMidYMid meet"`, so
-    // the viewBox is scaled by the smaller of the two ratios and centred inside the box.
-    final scale = math.min(size.width / _vw, size.height / _vh);
-    canvas.save();
-    canvas.clipRect(Offset.zero & size);
-    canvas.translate(
-      (size.width - _vw * scale) / 2,
-      (size.height - _vh * scale) / 2,
-    );
-    canvas.scale(scale);
-    canvas.translate(-_vx, -_vy);
-
-    // ---- background ------------------------------------------------------
-    canvas.drawRect(
-      const Rect.fromLTWH(0, 0, 390, 844),
-      Paint()..color = Tokens.mapBg,
-    );
-
-    // ---- parks + water ---------------------------------------------------
-    final parkPaint = Paint()..color = Tokens.park;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(232, 470, 150, 130),
-        const Radius.circular(Tokens.r2xl),
-      ),
-      parkPaint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        const Rect.fromLTWH(14, 610, 90, 70),
-        const Radius.circular(Tokens.rLg),
-      ),
-      parkPaint,
-    );
-    final water = Path()
-      ..moveTo(-20, 720)
-      ..cubicTo(90, 670, 190, 780, 410, 700)
-      ..lineTo(410, 770)
-      ..cubicTo(210, 840, 90, 750, -20, 800)
-      ..close();
-    canvas.drawPath(water, Paint()..color = Tokens.water);
-
-    // ---- white side roads ------------------------------------------------
-    final sideRoad = Paint()
-      ..color = Tokens.roadFill
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round;
-    final side = Path()
-      ..moveTo(-10, 160)
-      ..cubicTo(120, 150, 260, 175, 400, 150)
-      ..moveTo(-10, 430)
-      ..cubicTo(100, 420, 220, 445, 400, 425)
-      ..moveTo(-10, 590)
-      ..cubicTo(120, 580, 250, 600, 400, 585)
-      ..moveTo(40, -10)
-      ..lineTo(60, 860)
-      ..moveTo(215, -10)
-      ..cubicTo(225, 250, 205, 500, 230, 860)
-      ..moveTo(330, -10)
-      ..lineTo(350, 420);
-    canvas.drawPath(side, sideRoad);
-
-    // ---- cased roads -----------------------------------------------------
-    final horizontal = Path()
-      ..moveTo(-10, 300)
-      ..cubicTo(120, 280, 260, 330, 400, 300);
-    final vertical = Path()
-      ..moveTo(120, -10)
-      ..cubicTo(140, 200, 110, 500, 160, 860);
-    final main = Path()
-      ..moveTo(400, 110)
-      ..cubicTo(300, 200, 250, 420, 320, 860);
-    _stroke(canvas, horizontal, Tokens.roadCasing, 16);
-    _stroke(canvas, horizontal, Tokens.roadFill, 12);
-    _stroke(canvas, vertical, Tokens.roadCasing, 16);
-    _stroke(canvas, vertical, Tokens.roadFill, 12);
-    _stroke(canvas, main, Tokens.roadMajorCasing, 18);
-    _stroke(canvas, main, Tokens.roadMajorFill, 13);
-
-    // ---- street codes ----------------------------------------------------
-    // The mockup's street/park labels render empty; only the road codes show.
-    _label(canvas, 'B12', 128, 560, rotate: 84);
-    _label(canvas, 'A1', 292, 520, rotate: 78);
-
-    // ---- risk glows ------------------------------------------------------
-    for (var i = 0; i < _glowSpec.length && i < glows.length; i++) {
-      final (center, radius) = _glowSpec[i];
-      final color = glows[i];
-      final rect = Rect.fromCircle(center: center, radius: radius);
-      canvas.drawCircle(
-        center,
-        radius,
-        Paint()
-          ..shader = RadialGradient(
-            colors: [
-              color.withAlpha(128),
-              color.withAlpha(56),
-              color.withAlpha(0),
-            ],
-            stops: const [0, 0.55, 1],
-          ).createShader(rect),
-      );
-    }
-
-    canvas.restore();
-  }
-
-  void _stroke(Canvas canvas, Path path, Color color, double width) {
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..strokeCap = StrokeCap.round,
-    );
-  }
-
-  void _label(
-    Canvas canvas,
-    String text,
-    double x,
-    double y, {
-    double rotate = 0,
-  }) {
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: TextStyle(
-          fontFamily: family,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-          color: Tokens.subtle,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    canvas.save();
-    canvas.translate(x, y);
-    if (rotate != 0) canvas.rotate(rotate * math.pi / 180);
-    painter.paint(canvas, const Offset(0, -8));
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_PlaceMapPainter old) =>
-      old.family != family || !_sameColors(old.glows, glows);
-
-  bool _sameColors(List<Color> a, List<Color> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
-    }
-    return true;
   }
 }
 

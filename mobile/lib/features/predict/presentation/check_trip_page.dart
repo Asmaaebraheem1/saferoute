@@ -56,7 +56,8 @@ class _CheckTripPageState extends State<CheckTripPage> {
   @override
   void initState() {
     super.initState();
-    _mode = ServiceLocator.instance.preferences.transportMode;
+    // The map filter's travel mode (falling back to the profile's) seeds the default.
+    _mode = ServiceLocator.instance.preferences.filterMode;
     _loadAreas();
   }
 
@@ -185,6 +186,8 @@ class _CheckTripPageState extends State<CheckTripPage> {
       );
       if (!mounted) return;
       setState(() => _busy = false);
+      // The home map's "show route" button draws this route later.
+      ServiceLocator.instance.lastRoute.remember(plan.safest);
       await context.push(
         '/result',
         extra: {

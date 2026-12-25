@@ -13,14 +13,14 @@ Backend, ML runtime, admin panel and the Flutter app are all written. What is *v
 
 | Check | Result | Where |
 |---|---|---|
-| Backend test suite | **117 passed** | `pytest -q` (authoring env, Python 3.15) |
+| Backend test suite | **120 passed** | `pytest -q` (authoring env, Python 3.15) |
 | Backend coverage | **90 %** (2 768 statements, 271 missed) — gate is 50 % | `pytest --cov=app` |
 | Feature-contract test | pass (artifact ↔ `models/features.json`) | `tests/unit/test_feature_contract.py` |
 | `db upgrade` → `seed` → `model-reload` | pass | Flask CLI, SQLite file |
 | `/predict` with the committed artifact | `source=model`, calm 18.0 `safe` / risky 71.2 `danger` | manual `test_client` run |
 | Ruff / Black | **clean** — `All checks passed!` / `85 files unchanged` | `ruff check .`, `black --check .` |
 | Flutter `pub get` / `analyze` | **clean** — `No issues found!` (Flutter 3.50.1 / Dart 3.14) | `flutter analyze` |
-| Flutter tests | **223 passed**, **79.5 %** coverage (gate 50 %) — `check_lcov.py` passes | `flutter test --coverage` |
+| Flutter tests | **230 passed**, **79.9 %** coverage (gate 50 %) — `check_lcov.py` passes | `flutter test --coverage` |
 | Android debug APK | **built** (`flutter build apk --debug`, 154 MB) | authoring machine |
 | JSON / YAML / migration / docs links | parsed and cross-checked | `scripts/verify_*.py`, `scripts/check_secrets.py` |
 | CI | workflows committed, first run after `scripts\gh-setup.cmd` | GitHub Actions |
@@ -72,6 +72,12 @@ The block-structure score compares each app render with the mockup render at the
 reports how much of the vertical structure lines up (`1.00` = identical). The four renders still
 below `0.90` are `best-time` (0.86 / 0.80), `drive` (0.87) and `how-it-works` (0.87, which is the
 metric's ceiling for that screen — only 754 of its 844 rows survive banding).
+
+Since issue #4 the map inside the home, route, drive and place screens is a real OpenStreetMap
+(`flutter_map`) with markers at real coordinates and route polylines from the plan `geometry`,
+instead of the static SVG mockup art. The design tests still render exactly (tiles are skipped in
+widget tests); the parity score above was measured before that change, and the map area is now
+live data rather than a pixel copy of the mockup.
 
 The admin panel was rebuilt on AdminLTE 4 (vendored under `backend/app/static/admin/vendor/`) with
 the same palette, and all 13 pages were smoke-tested.

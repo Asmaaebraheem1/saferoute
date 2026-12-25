@@ -2,15 +2,17 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/network/api_exception.dart';
+import '../../../../core/storage/preferences.dart';
 import '../../../map/data/hotspots_repository.dart';
 import '../../../map/domain/area.dart';
 import '../../../map/domain/hotspot.dart';
+import '../../../map/domain/map_filter.dart';
 
 part 'map_event.dart';
 part 'map_state.dart';
 
 class MapBloc extends Bloc<MapEvent, MapState> {
-  MapBloc(this._repository) : super(const MapState()) {
+  MapBloc(this._repository, this._preferences) : super(const MapState()) {
     on<MapStarted>(_onStarted);
     on<MapYearChanged>(_onYearChanged);
     on<MapAreaFiltered>(_onAreaFiltered);
@@ -18,10 +20,18 @@ class MapBloc extends Bloc<MapEvent, MapState> {
   }
 
   final HotspotsRepository _repository;
+  final Preferences _preferences;
+
+  MapFilter get _storedFilter => MapFilter(
+        mode: _preferences.filterMode,
+        when: _preferences.filterWhen,
+        serious: _preferences.filterSerious,
+      );
 
   Future<void> _onStarted(MapStarted event, Emitter<MapState> emit) async {
     emit(state.copyWith(status: MapStatus.loading, error: null));
     try {
+      final filter = _storedFilter;
       final collection = await _repository.cells(
         year: state.year,
         areaId: state.areaId,
@@ -30,7 +40,8 @@ class MapBloc extends Bloc<MapEvent, MapState> {
       emit(
         state.copyWith(
           status: MapStatus.ready,
-          cells: collection.cells,
+          cells: collection.cells.where(filter.matches).toList(),
+          filter: filter,
           fromCache: collection.fromCache,
           cachedAt: collection.cachedAt,
           areas: areas,

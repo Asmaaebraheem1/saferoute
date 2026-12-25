@@ -9,18 +9,27 @@ narrow it by transport, time of day and severity.
 
 | Screen | Elements |
 |---|---|
-| `HomePage` | full-screen map, search box, area card (danger around you), check button, filter chip, alerts bell, saved/route shortcuts |
-| `MapFilterSheet` | transport (car/motorcycle/bicycle/walking), time (any/night/rain), serious-only switch, apply |
+| `HomePage` | full-screen real OpenStreetMap map (`flutter_map`) with cells at their real coordinates, search box, "show route" pill, area card (danger around you), check button, filter chip, alerts bell, saved/route shortcuts |
+| `MapFilterPage` | transport (car/motorcycle/bicycle/walking), time (any/night/rain), serious-only switch, apply |
 
 Rules: validation errors appear under the field, never as a toast; empty/loading/error states are
 explicit; every string is an ARB key.
 
 ## Screen logic (BLoC)
 
-`MapBloc`
-- Events: `MapStarted`, `RegionChanged(bbox)`, `FilterChanged(filter)`, `CellTapped(cellId)`
-- States: `MapLoading`, `MapReady(cells, filter)`, `MapEmpty`, `MapFailure(message)`
-- Cache: hotspots per (year, filter) in `cache_hotspots`; render cached cells immediately, refresh in background
+`MapBloc(repository, preferences)`
+- Events: `MapStarted`, `MapYearChanged(year)`, `MapAreaFiltered(areaId)`, `MapCellSelected(cellId)`
+- States: `MapStatus` + `cells`, `areas`, `filter` (`MapFilter`), `year`, `areaId`, `selectedCellId`
+- Filter: the filter screen saves its choices (`Preferences.saveFilter`: `mode`, `when`, `serious`);
+  every `MapStarted` reads them and keeps the cells matching `MapFilter.matches` (serious = cell has
+  KSI casualties; night = `top_hour` 19:00-05:59; rain = `top_condition` wet/rain/snow/fog/ice/poor).
+  Returning from the filter screen re-dispatches `MapStarted`, so "Apply" visibly changes the map.
+- Transport mode: hotspots carry no per-mode split, so the filter's `mode` is stored and becomes the
+  default transport mode for trip checks (`CheckTripPage`), not a map filter.
+- Cache: hotspots in the local DB (`hotspots_synced_at` meta); cached cells render when offline
+- Map widget (`core/widgets/risk_map.dart`): OSM tiles (`tile.openstreetmap.org`, offline/placeholder
+  background in widget tests), markers by band at real lat/lng, polylines for routes, and the
+  "show route" button draws `ServiceLocator.lastRoute` (the last planned route) on the home map.
 
 ## Backend logic
 
@@ -36,8 +45,11 @@ Band mapping: `risk_index >= 65` danger, `>= 35` caution, else safe (thresholds 
 
 ## Acceptance criteria
 
-1. Home shows cells within the visible bbox for the seeded year, coloured by band.
-2. Changing the filter refetches and re-colours without losing the camera position.
+1. Home shows cells at their real coordinates for the seeded year, coloured by band.
+2. Applying a filter changes which cells are shown (and re-fits the camera to them); the choice
+   survives a restart.
+3. The "show route" button draws the last planned route's geometry; with no plan it opens
+   `/check`.
 3. Tapping a cell navigates to `/place/:cellId`.
 4. Offline: cached cells render with a banner; the app does not crash.
 5. Map is identical in AR (RTL chrome, same map orientation).

@@ -46,8 +46,10 @@ class MapFilterPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => MapBloc(ServiceLocator.instance.hotspotsRepository)
-        ..add(const MapStarted()),
+      create: (_) => MapBloc(
+        ServiceLocator.instance.hotspotsRepository,
+        ServiceLocator.instance.preferences,
+      )..add(const MapStarted()),
       child: const _FilterView(),
     );
   }
@@ -71,6 +73,29 @@ class _FilterViewState extends State<_FilterView> {
     'bicycle',
     'walking',
   ];
+
+  static const List<String> _whenKeys = ['any', 'night', 'rain'];
+
+  @override
+  void initState() {
+    super.initState();
+    // The saved choices drive the map, so the screen opens on what is applied.
+    final preferences = ServiceLocator.instance.preferences;
+    _mode = _modeKeys.indexOf(preferences.filterMode);
+    if (_mode < 0) _mode = 0;
+    _when = _whenKeys.indexOf(preferences.filterWhen);
+    if (_when < 0) _when = 0;
+    _serious = preferences.filterSerious;
+  }
+
+  Future<void> _apply() async {
+    await ServiceLocator.instance.preferences.saveFilter(
+      mode: _modeKeys[_mode],
+      when: _whenKeys[_when],
+      serious: _serious,
+    );
+    if (mounted) context.pop();
+  }
 
   /// The mockup's inline `<svg>` bodies (24 × 24, stroke 2, round joins) for the four modes.
   /// Material's equivalents are on a different grid and stroke weight, which shows up as a
@@ -269,7 +294,7 @@ class _FilterViewState extends State<_FilterView> {
                       Expanded(
                         flex: 218,
                         child: GestureDetector(
-                          onTap: busy ? null : () => context.pop(),
+                          onTap: busy ? null : _apply,
                           child: Container(
                             height: 58,
                             alignment: Alignment.center,
