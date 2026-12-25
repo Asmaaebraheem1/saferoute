@@ -4,6 +4,18 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **fix(auth)**: the check-trip button no longer fails with `Request failed` once the 30-minute
+  access token expires. Two bugs met: `ApiClient._refreshToken()` saved the refreshed pair but never
+  re-attached the new access token to the Dio header, so the single retry sent the expired token
+  again (the nginx log showed `/trips/plan 401 → /auth/refresh 200 → /trips/plan 401`); and the
+  public endpoints using `verify_jwt_in_request(optional=True)` (`/trips/plan`, `/predict`,
+  `/ai/explain`, `/sos`) returned 401/422 for any stale or malformed bearer header, even though
+  they are guest-allowed. Added `app/core/security.optional_identity()` (valid token → user id,
+  anything else → guest) and used it in the four endpoints; the client now attaches the refreshed
+  token before retrying, clears the header when the refresh fails, and retries once as a guest when
+  a 401 arrives with no refresh token. Required-auth endpoints still return 401/422 for a bad
+  token. New tests: `test_public_endpoints_treat_a_stale_token_as_guest` and
+  `mobile/test/core/api_client_test.dart` (3 cases). Issue #2.
 - **ci**: the backend and mobile workflows now pass again. Backend lint fixed two pre-existing
   findings in `app/modules/predict/weather.py` (line length, `isinstance(wind, int | float)`) and
   `black` was applied; the mobile workflow no longer runs `flutter gen-l10n` (the app uses the

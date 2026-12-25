@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from flask import current_app, request
-from flask_jwt_extended import get_jwt_identity, jwt_required, verify_jwt_in_request
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_openapi3 import APIBlueprint, Tag
 from pydantic import BaseModel
 
@@ -11,6 +11,7 @@ from app.core.errors import not_found, validation
 from app.core.pagination import page_args
 from app.core.rate_limit import identity_key, limiter
 from app.core.responses import ok
+from app.core.security import optional_identity
 from app.modules.predict import services
 from app.modules.predict.schemas import PredictBody
 
@@ -27,9 +28,7 @@ def _locale() -> str:
 
 
 def _optional_user() -> int | None:
-    verify_jwt_in_request(optional=True)
-    identity = get_jwt_identity()
-    return int(identity) if identity else None
+    return optional_identity()
 
 
 @bp.post("", tags=[Tag(name="predict")], summary="Severity estimate for one condition set")

@@ -70,12 +70,20 @@ class ApiClient {
       return _unwrap(response);
     } on DioException catch (error) {
       final status = error.response?.statusCode;
-      if (status == 401 && retry && preferences.refreshToken != null) {
-        final refreshed = await _refreshToken();
-        if (refreshed) {
+      if (status == 401 && retry) {
+        if (preferences.refreshToken != null) {
+          final refreshed = await _refreshToken();
+          if (refreshed) {
+            return _send(request, retry: false);
+          }
+          onAuthFailure?.call();
+        } else {
+          // Nothing to trade for a new access token: drop the stale header and try once as a
+          // guest so public endpoints (`/trips/plan`, `/predict`) still answer.
+          await preferences.clearTokens();
+          attachToken(null);
           return _send(request, retry: false);
         }
-        onAuthFailure?.call();
       }
       throw _mapError(error);
     }
@@ -100,13 +108,18 @@ class ApiClient {
       );
       final data = _unwrap(response) as Map<String, dynamic>?;
       if (data == null) return false;
+      final accessToken = data['access_token'] as String;
       await preferences.saveTokens(
-        accessToken: data['access_token'] as String,
+        accessToken: accessToken,
         refreshToken: data['refresh_token'] as String,
       );
+      // The retried request reads the default header, so the new token has to go there too.
+      // Saving it to Preferences alone left the expired header attached and the retry 401'd.
+      attachToken(accessToken);
       return true;
     } on DioException {
       await preferences.clearTokens();
+      attachToken(null);
       return false;
     }
   }

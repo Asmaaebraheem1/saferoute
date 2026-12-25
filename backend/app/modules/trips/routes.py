@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from flask import request
-from flask_jwt_extended import get_jwt_identity, jwt_required, verify_jwt_in_request
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_openapi3 import APIBlueprint, Tag
 from pydantic import BaseModel
 
 from app.core.pagination import page_args
 from app.core.responses import created, ok
+from app.core.security import optional_identity
 from app.modules.trips import services
 from app.modules.trips.schemas import PlanBody, StartBody, UpdateBody
 
@@ -21,8 +22,7 @@ class TripPath(BaseModel):
 
 @bp.post("/plan", tags=[Tag(name="trips")], summary="Two candidate routes with risk scores")
 def plan(body: PlanBody):
-    verify_jwt_in_request(optional=True)
-    identity = get_jwt_identity()
+    identity = optional_identity()
     data = body.model_dump()
     result = services.plan_trip(data)
     if identity:

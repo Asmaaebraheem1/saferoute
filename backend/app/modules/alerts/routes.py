@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from flask import request
-from flask_jwt_extended import get_jwt_identity, jwt_required, verify_jwt_in_request
+from flask_jwt_extended import get_jwt_identity, jwt_required
 from flask_openapi3 import APIBlueprint, Tag
 from pydantic import BaseModel
 
 from app.core.pagination import page_args
 from app.core.responses import no_content, ok
+from app.core.security import optional_identity
 from app.modules.alerts import services
 from app.modules.alerts.schemas import SosBody
 
@@ -52,6 +53,4 @@ def mark_all():
 
 @sos_bp.post("", tags=[Tag(name="sos")], summary="Record a SOS press and return dial numbers")
 def sos(body: SosBody):
-    verify_jwt_in_request(optional=True)
-    identity = get_jwt_identity()
-    return ok(services.record_sos(int(identity) if identity else None, body.model_dump()))
+    return ok(services.record_sos(optional_identity(), body.model_dump()))
