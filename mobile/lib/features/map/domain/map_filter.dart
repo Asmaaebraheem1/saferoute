@@ -29,7 +29,20 @@ class MapFilter extends Equatable {
         serious: serious ?? this.serious,
       );
 
-  static const _wetWords = ['wet', 'rain', 'snow', 'fog', 'ice', 'poor'];
+  static const _wetWords = [
+    'wet',
+    'rain',
+    'snow',
+    'fog',
+    'ice',
+    'poor',
+    'مبلل',
+    'مطر',
+    'ثلج',
+    'ضباب',
+    'جليد',
+    'سيئة',
+  ];
 
   bool matches(HotspotCell cell) {
     if (serious && cell.ksi <= 0) return false;

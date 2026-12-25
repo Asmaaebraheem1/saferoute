@@ -109,7 +109,7 @@ transport/age band from `/meta`.
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/areas?q=&page=&per_page=&sort=name` | public | list active areas |
+| GET | `/areas?q=&page=&per_page=&sort=name` | public | list active areas with the same `stats` block |
 | GET | `/areas/{id}?mode=` | public | area + aggregate stats |
 | GET | `/areas/compare?a={id}&b={id}&mode=` | public | side-by-side risk |
 
@@ -119,7 +119,7 @@ with `mode` both sides carry `mode_collisions`/`mode_ksi_rate` (collisions that 
 travelling that way, from `casualties.casualty_type`) and the verdict uses that rate
 (`basis: "mode_ksi_rate"`, `mode: "car"`).
 
-`GET /areas/{id}` → `data`:
+`GET /areas/{id}` → `data` (list items carry the same `stats` block):
 
 ```json
 { "id": 3, "code": "london-camden", "name_en": "Camden", "name_ar": "كامدن",

@@ -27,6 +27,15 @@ explicit; every string is an ARB key.
 - Transport mode: hotspots carry no per-mode split, so the filter's `mode` is stored and becomes the
   default transport mode for trip checks (`CheckTripPage`), not a map filter.
 - Cache: hotspots in the local DB (`hotspots_synced_at` meta); cached cells render when offline
+- API locale: `ApiClient` sends `X-Locale` (saved app locale) with every request, so `/hotspots` and
+  `/areas` return Arabic/English names and `top_condition`; `conditionLabel` localizes cached
+  English condition strings too.
+- "Your area right now" card: focus priority is the tapped cell → explicit area filter → the
+  signed-in user's saved `home_area_id` (persisted in `Preferences`, from `/auth/me`) → the area of
+  the worst filtered cell → first area. The card shows the area name, the focused cell's band
+  (or the area's `worst_risk_index` when no cell matches the filter), and the localized condition
+  (or the area's `dangerous_cells` count); tapping it opens the focused place. Changing the map
+  filter or tapping a marker updates it.
 - Map widget (`core/widgets/risk_map.dart`): OSM tiles (`tile.openstreetmap.org`, offline/placeholder
   background in widget tests), markers by band at real lat/lng, polylines for routes, and the
   "show route" button draws `ServiceLocator.lastRoute` (the last planned route) on the home map.
@@ -50,6 +59,8 @@ Band mapping: `risk_index >= 65` danger, `>= 35` caution, else safe (thresholds 
    survives a restart.
 3. The "show route" button draws the last planned route's geometry; with no plan it opens
    `/check`.
+4. The "your area right now" card shows live area/spot data (localized condition, band, area name)
+   and changes when the user taps a marker, switches area or changes the filter.
 3. Tapping a cell navigates to `/place/:cellId`.
 4. Offline: cached cells render with a banner; the app does not crash.
 5. Map is identical in AR (RTL chrome, same map orientation).

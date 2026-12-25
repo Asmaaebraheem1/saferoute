@@ -499,6 +499,30 @@
     "en": "{area} is a little safer on foot",
     "ar": "{area} أأمن قليلاً للمشي"
   },
+  "condition.clear": {
+    "en": "Clear weather",
+    "ar": "طقس صافٍ"
+  },
+  "condition.fog": {
+    "en": "Fog",
+    "ar": "ضباب"
+  },
+  "condition.poor": {
+    "en": "Poor conditions",
+    "ar": "ظروف سيئة"
+  },
+  "condition.snow": {
+    "en": "Snow",
+    "ar": "ثلج"
+  },
+  "condition.wet": {
+    "en": "Wet road",
+    "ar": "طريق مبلل"
+  },
+  "condition.wind": {
+    "en": "Strong wind",
+    "ar": "رياح قوية"
+  },
   "drive.ahead": {
     "en": "Ahead of you",
     "ar": "أمامك"

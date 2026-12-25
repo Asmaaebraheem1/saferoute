@@ -25,6 +25,7 @@ const _cell = HotspotCell(
   riskBand: 'danger',
   collisions: 14,
   ksi: 6,
+  areaId: 1,
 );
 
 const _area = Area(
@@ -178,6 +179,79 @@ void main() {
         isA<MapState>().having((s) => s.status, 'status', MapStatus.failure),
       ],
     );
+
+    test('the home card focuses the saved home area', () {
+      const westminster = Area(
+        id: 2,
+        code: 'london-westminster',
+        name: 'Westminster',
+        region: 'London',
+        lat: 51.5,
+        lng: -0.14,
+      );
+      const state = MapState(
+        areas: [_area, westminster],
+        homeAreaId: 2,
+        cells: [
+          _cell,
+          HotspotCell(
+            cellId: '51.49:-0.13',
+            year: 2025,
+            lat: 51.49,
+            lng: -0.13,
+            riskIndex: 40,
+            riskBand: 'caution',
+            collisions: 8,
+            ksi: 2,
+            areaId: 2,
+            topCondition: 'wet road',
+          ),
+        ],
+      );
+      expect(state.focusArea?.id, 2);
+      expect(state.focusCell?.cellId, '51.49:-0.13');
+    });
+
+    test('a tapped cell overrides the home area focus', () {
+      const westminster = Area(
+        id: 2,
+        code: 'london-westminster',
+        name: 'Westminster',
+        region: 'London',
+        lat: 51.5,
+        lng: -0.14,
+      );
+      const state = MapState(
+        areas: [_area, westminster],
+        homeAreaId: 2,
+        selectedCellId: '51.5074:-0.1278',
+        cells: [
+          _cell,
+          HotspotCell(
+            cellId: '51.49:-0.13',
+            year: 2025,
+            lat: 51.49,
+            lng: -0.13,
+            riskIndex: 40,
+            riskBand: 'caution',
+            collisions: 8,
+            ksi: 2,
+            areaId: 2,
+          ),
+        ],
+      );
+      expect(state.focusArea?.id, 1);
+      expect(state.focusCell?.cellId, '51.5074:-0.1278');
+    });
+
+    test('without a home area the worst filtered cell drives the card', () {
+      const state = MapState(
+        areas: [_area],
+        cells: [_cell],
+      );
+      expect(state.focusArea?.id, 1);
+      expect(state.focusCell?.cellId, _cell.cellId);
+    });
   });
 
   group('PredictBloc', () {

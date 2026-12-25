@@ -4,6 +4,22 @@ User-visible changes, newest first. Link the issue and PR.
 
 ## Unreleased
 
+- **fix(map)**: the home sheet's "Your area right now" card was static — it always showed the
+  single highest-risk cell in the whole country (Birmingham) and printed its raw English condition
+  (`danger · wet road`) on the Arabic UI. Now:
+  - `GET /areas` list items include the same `stats` block as `/areas/{id}` (collisions, KSI rate,
+    night/rain, `dangerous_cells`, `worst_cell`, `worst_risk_index`, `last_year`), so search rows
+    and the home card have real per-area bands without extra requests.
+  - `ApiClient` sends `X-Locale` from the saved locale on every request; `/hotspots`/`/areas`
+    return Arabic conditions/names, and `conditionLabel` localizes cached English condition
+    strings (`condition.clear/fog/poor/snow/wet/wind` keys added in EN + AR).
+  - `home_area_id` from the user profile is persisted in `Preferences` on login/refresh/profile
+    update; `MapState.focusArea`/`focusCell` pick the tapped cell → area filter → saved home area →
+    area of the worst filtered cell → first area. The card shows the area name, the focused band
+    (or the area's `worst_risk_index`), the localized condition (or danger-spot count), updates
+    when a marker is tapped or the map filter changes, and taps through to the place screen.
+  - `MapFilter` rain matching also recognises the Arabic condition labels; tests added for
+    condition localization, `X-Locale`, focus priority and Arabic rain filtering. Issue #6.
 - **feat(map, result, compare)**: user review found most screens static (same picture and numbers
   everywhere). Fixed with the approved plan:
   - The map is now the real OpenStreetMap (`flutter_map` + `latlong2`) instead of the fixed SVG

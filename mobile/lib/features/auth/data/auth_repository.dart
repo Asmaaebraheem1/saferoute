@@ -70,6 +70,7 @@ class AuthRepository {
       role: user.role,
       transportMode: user.transportMode,
       ageBand: user.ageBand,
+      homeAreaId: user.homeAreaId,
     );
     return user;
   }
@@ -104,6 +105,7 @@ class AuthRepository {
       role: session.user.role,
       transportMode: session.user.transportMode,
       ageBand: session.user.ageBand,
+      homeAreaId: session.user.homeAreaId,
     );
     api.attachToken(session.accessToken);
     return session;

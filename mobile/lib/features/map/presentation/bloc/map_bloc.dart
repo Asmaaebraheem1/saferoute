@@ -46,6 +46,7 @@ class MapBloc extends Bloc<MapEvent, MapState> {
           cachedAt: collection.cachedAt,
           areas: areas,
           year: collection.year ?? state.year,
+          homeAreaId: _preferences.homeAreaId,
         ),
       );
     } on ApiException catch (error) {

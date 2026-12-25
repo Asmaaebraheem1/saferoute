@@ -143,4 +143,18 @@ void main() {
     expect(adapter.seen.last.headers.containsKey('Authorization'), isFalse);
     expect(api.raw.options.headers.containsKey('Authorization'), isFalse);
   });
+
+  test('requests carry the saved locale as X-Locale', () async {
+    final preferences = await Preferences.create();
+    await preferences.setLocale('ar');
+    final adapter = _Adapter((options) async => _json(200, {'data': {}}));
+    final api = _client(adapter, preferences);
+
+    await api.get('/hotspots');
+    expect(adapter.seen.single.headers['X-Locale'], 'ar');
+
+    await preferences.setLocale('en');
+    await api.get('/areas');
+    expect(adapter.seen.last.headers['X-Locale'], 'en');
+  });
 }

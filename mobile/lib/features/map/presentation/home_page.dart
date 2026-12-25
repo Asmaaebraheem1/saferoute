@@ -7,7 +7,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/di/service_locator.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/localization/condition_label.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/utils/risk.dart';
 import '../../../core/widgets/design_frame.dart';
 import '../../../core/widgets/risk_map.dart';
 import 'bloc/map_bloc.dart';
@@ -68,9 +70,20 @@ class _HomeViewState extends State<_HomeView> {
       backgroundColor: Tokens.mapBg,
       body: BlocBuilder<MapBloc, MapState>(
         builder: (context, state) {
-          final focused = state.dangerous.isNotEmpty
-              ? state.dangerous.first
-              : (state.cells.isNotEmpty ? state.cells.first : null);
+          final cell = state.focusCell;
+          final area = state.focusArea;
+          final band =
+              cell?.riskBand ?? riskBandForScore(area?.worstRiskIndex ?? 0);
+          final condition = conditionLabel(l, cell?.topCondition);
+          final spots = area?.dangerousCells;
+          final detail = condition.isNotEmpty
+              ? condition
+              : (spots != null
+                  ? l.t('result.place.spots', {'count': '$spots'})
+                  : (cell?.cellId ?? ''));
+          final areaNow = area == null || area.name.isEmpty
+              ? l.t('home.near.you')
+              : '${l.t('home.near.you')} · ${area.name}';
           final lines = routeVisible
               ? [MapLine(points: lastRoute.geometry, width: 6)]
               : const <MapLine>[];
@@ -189,18 +202,28 @@ class _HomeViewState extends State<_HomeView> {
                   right: 16,
                   bottom: 28,
                   child: _BottomCard(
-                    band: focused?.riskBand ?? 'safe',
-                    headline: focused == null
+                    band: band,
+                    headline: cell == null && area == null
                         ? l.t('home.status.loading')
-                        : l.t('risk.${focused.riskBand}'),
-                    detail: focused == null
-                        ? l.t('home.search.hint')
-                        : (focused.topCondition ?? focused.cellId),
-                    areaNow: l.t('home.near.you'),
+                        : l.t('risk.$band'),
+                    detail: detail.isEmpty ? l.t('home.search.hint') : detail,
+                    areaNow: areaNow,
                     cta: l.t('home.check.trip'),
                     route: l.t('home.route'),
                     saved: l.t('home.saved'),
                     offline: state.fromCache,
+                    onStatusTap: () {
+                      if (cell != null) {
+                        context.push(
+                          '/place/${Uri.encodeComponent(cell.cellId)}',
+                        );
+                      } else if (area != null) {
+                        context.push(
+                          '/place/${Uri.encodeComponent(area.code)}',
+                          extra: area,
+                        );
+                      }
+                    },
                     onCheck: () => context.push('/check'),
                     onRoute: () => context.push('/check'),
                     onSaved: () => context.push('/saved'),
@@ -730,6 +753,7 @@ class _BottomCard extends StatelessWidget {
     required this.route,
     required this.saved,
     required this.offline,
+    required this.onStatusTap,
     required this.onCheck,
     required this.onRoute,
     required this.onSaved,
@@ -743,6 +767,7 @@ class _BottomCard extends StatelessWidget {
   final String route;
   final String saved;
   final bool offline;
+  final VoidCallback onStatusTap;
   final VoidCallback onCheck;
   final VoidCallback onRoute;
   final VoidCallback onSaved;
@@ -772,63 +797,71 @@ class _BottomCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // `display:flex;align-items:center;gap:12px`
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration:
-                      BoxDecoration(color: tint, shape: BoxShape.circle),
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: 14,
-                    height: 14,
-                    decoration:
-                        BoxDecoration(color: dot, shape: BoxShape.circle),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                // `flex-direction:column;gap:2px`
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _Label(
-                        areaNow,
-                        fontSize: 13,
-                        weight: FontWeight.w400,
-                        colour: Tokens.muted,
+            Semantics(
+              button: true,
+              label: '$areaNow, $headline $detail',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onStatusTap,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration:
+                          BoxDecoration(color: tint, shape: BoxShape.circle),
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: 14,
+                        height: 14,
+                        decoration:
+                            BoxDecoration(color: dot, shape: BoxShape.circle),
                       ),
-                      const SizedBox(height: 2),
-                      // `font-size:18px;font-weight:700` + the 15 px condition run after a `·`.
-                      Transform.translate(
-                        offset: Offset(0, _baselineShift(context, 18)),
-                        child: Text.rich(
-                          TextSpan(
-                            text: headline,
-                            style: headlineStyle,
-                            children: [
-                              TextSpan(text: ' · ', style: headlineStyle),
-                              TextSpan(
-                                text: detail,
-                                style: _run(
-                                  context,
-                                  fontSize: 15,
-                                  weight: FontWeight.w500,
-                                  colour: Tokens.body,
-                                ),
-                              ),
-                            ],
+                    ),
+                    const SizedBox(width: 12),
+                    // `flex-direction:column;gap:2px`
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _Label(
+                            areaNow,
+                            fontSize: 13,
+                            weight: FontWeight.w400,
+                            colour: Tokens.muted,
                           ),
-                          textDirection: Directionality.of(context),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                          const SizedBox(height: 2),
+                          // `font-size:18px;font-weight:700` + the 15 px condition run after a `·`.
+                          Transform.translate(
+                            offset: Offset(0, _baselineShift(context, 18)),
+                            child: Text.rich(
+                              TextSpan(
+                                text: headline,
+                                style: headlineStyle,
+                                children: [
+                                  TextSpan(text: ' · ', style: headlineStyle),
+                                  TextSpan(
+                                    text: detail,
+                                    style: _run(
+                                      context,
+                                      fontSize: 15,
+                                      weight: FontWeight.w500,
+                                      colour: Tokens.body,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              textDirection: Directionality.of(context),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
             const SizedBox(height: 16),
             // `height:58px;border-radius:18px;font-weight:700;font-size:17px`
